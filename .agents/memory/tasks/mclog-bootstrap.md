@@ -112,3 +112,24 @@ agents search that log semantically.
   appends `Name (uuid)` for any involved player the agent left out.
 * Tests: `LogToolsTest` (5).
 * Next: task 5 adds the capture pipeline, config and command.
+
+### Task 5 — feat/capture
+
+* `config.yml` (all four platforms): `enable`, the requested `mode` block verbatim, the
+  nine-modality `agents` block (all `global`), `database`, `queue`, `capture`.
+* `config/`: `AgentsSettings` and `MCAgentsGlobal` copied from MCPackage 0.4.0;
+  `LogConfig` with `Mode` and `PacketFilter`.
+* `bridge/MCAgentsBridge`: reflection on `registerTool`, `registerCategory` and
+  `sendPromptWithTools(AICredential, String, List, BiFunction)`, run as the `server`
+  caller.
+* `capture/`: `CaptureQueue` (bounded, never blocks; one flusher and N writer
+  threads), `EventCapture` (join, quit, kick, chat, player and console commands,
+  death, game mode, world; sensitive commands redacted), `PacketCapture` (Netty
+  handler before `packet_handler`, channel found by type; reads fields, flattens chat
+  components), `BatchWriter` (mode `all`: text model, plain fallback for anything left
+  out; mode `filter`: decisions model, unjudged batches skipped and counted).
+* Embeddings use `agents.embeddings`, falling back to `openai/text-embedding-3-small`
+  when it resolves blank or to `openrouter/free`.
+* `/mclog help|status|search|recent|reload`; nodes `mcvassago.mclog.*`, all op.
+* Tests: `LogConfigTest`, `TargetsTest`, `CaptureTest` (12).
+* Next: task 6 writes the wiki.
