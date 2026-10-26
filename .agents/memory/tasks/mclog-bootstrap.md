@@ -98,3 +98,17 @@ agents search that log semantically.
 * Tests: `ModelNamesTest`, `SqliteLogStoreTest`, `VectorsTest`,
   `OpenRouterEmbeddingClientTest`, `ContentsTest`, `LogServiceTest`.
 * Next: task 4 adds the AI tools.
+
+### Task 4 — feat/tools
+
+* `PluginTool`, `ToolCaller` and `MCAgentsToolAdapter` mirror MCAgents' `AITool` and
+  bind it by reflection, as MCPackage does. `LogToolPort` is the server side in plain
+  data; `ToolAccess` applies TOOL_CREATOR.md's op → permission → deny workflow.
+* Registered under category `mclog`: `get_player_uuid`, `get_player_name` (anyone),
+  `get_log_contents` (vector search, optional player) and `get_recent_logs` (operator
+  or `mcvassago.mclog.search`).
+* `write_log_contents` is server only and never registered: MCLog hands it to its own
+  agent per batch (`OpenBatches`), accepts only capture numbers in the open batch, and
+  appends `Name (uuid)` for any involved player the agent left out.
+* Tests: `LogToolsTest` (5).
+* Next: task 5 adds the capture pipeline, config and command.
