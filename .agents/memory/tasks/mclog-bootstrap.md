@@ -66,3 +66,19 @@ agents search that log semantically.
 * Added `.gitignore` (with `.agents/plans/` excluded), `.gitattributes`, `AGENTS.md`, the
   root and memory indexes, and this record.
 * Next: task 2 adds the Gradle build at `project-version=0.0.0` and the workflows.
+
+### Task 2 — build/gradle
+
+* `settings.gradle`, root `build.gradle`, `gradle.properties` (`project-version=0.0.0`)
+  and the wrapper, mirroring MCPackage. Modules `api`, `common`, `tools`, `bukkit`,
+  `platforms:{spigotmc,papermc,foliamc,engine}`; the engine shades every module into
+  `MCLog-{version}.jar` and keeps only its own `plugin.yml`/`config.yml`.
+* Published: `api`, `common`, `bukkit` (`io.github.mcvassago:mclog-*`). Bundled only:
+  `tools` and the platform modules.
+* Compile-only, never shaded: Gson (server), HikariCP and PostgreSQL (plugin.yml
+  `libraries`), Netty (server). No MCAgents artifact anywhere.
+* Skeleton bootstrap: `AbstractMCLogPlugin`, `PlatformSupport` and the four entry
+  points; `plugin.yml` has `depend: [MCAgents]`.
+* `.github/workflows/publish.yml` and `release.yml` call
+  `MCEngine/actions/.github/workflows/{publish,release}.yml@master`.
+* Next: task 3 adds the log storage and embeddings.
