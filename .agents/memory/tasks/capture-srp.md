@@ -5,7 +5,7 @@ description: Task record for splitting EventCapture and PacketCapture into singl
 
 # Capture SRP refactor
 
-**Status:** in progress
+**Status:** complete
 
 ## Goal
 
@@ -46,10 +46,10 @@ their own classes, and the shared helpers in one utility class.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/capture-srp` | |
-| 2 | Event listeners and `CaptureUtils` | `refactor/event-capture` | |
-| 3 | Network handlers and injector | `refactor/packet-capture` | |
-| 4 | Release | `release/0.2.0` | |
+| 1 | Task record | `plan/capture-srp` | #10 |
+| 2 | Event listeners and `CaptureUtils` | `refactor/event-capture` | #11 |
+| 3 | Network handlers and injector | `refactor/packet-capture` | #12 |
+| 4 | Release | `release/0.2.0` | #13 |
 
 ### Task 1 — plan/capture-srp
 
@@ -82,3 +82,10 @@ their own classes, and the shared helpers in one utility class.
 * Tests: `NetworkCaptureTest` (3) takes the describe and channel tests from
   `CaptureTest` and adds one that runs both directions through an `EmbeddedChannel`.
 * Next: task 4 releases 0.2.0.
+
+### Task 4 — release/0.2.0
+
+* `project-version=0.2.0` and `wiki/logs/0/2/0/CHANGELOG.md`.
+* Pull requests: #10 plan, #11 event capture, #12 packet capture, #13 release, merged
+  in that order with rebase.
+* Status: complete; released by merging #13.
