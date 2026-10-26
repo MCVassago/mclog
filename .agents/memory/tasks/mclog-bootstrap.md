@@ -82,3 +82,19 @@ agents search that log semantically.
 * `.github/workflows/publish.yml` and `release.yml` call
   `MCEngine/actions/.github/workflows/{publish,release}.yml@master`.
 * Next: task 3 adds the log storage and embeddings.
+
+### Task 3 — feat/storage
+
+* `api`: `LogException`, `ModelNames` (normalize `{platform}/{model}`, default
+  `openai/text-embedding-3-small`), models `LogEntry`, `LogMatch`, `LogPlayer`
+  (`label()` = `Name (uuid)`), `Capture`, and the `ILogStore` / `IEmbeddingClient`
+  contracts.
+* `common`: `SqliteLogStore` (reference schema adapted; embeddings as `[a,b]` text,
+  cosine in Java), `PostgresLogStore` (reference schema verbatim, pgvector
+  `VECTOR(1536)`, `<=>` search, HikariCP), `Vectors`, `OpenRouterEmbeddingClient`
+  over `HttpPoster`/`JdkHttpPoster`, `Contents` (plain entries, player-naming rule),
+  `LogService` + `EmbeddingTarget` (store, then embed; an embedding failure keeps the
+  entry).
+* Tests: `ModelNamesTest`, `SqliteLogStoreTest`, `VectorsTest`,
+  `OpenRouterEmbeddingClientTest`, `ContentsTest`, `LogServiceTest`.
+* Next: task 4 adds the AI tools.
