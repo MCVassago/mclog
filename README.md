@@ -31,3 +31,8 @@ log database with a vector embedding, and lets agents search that log semantical
 
 The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`. MCLog requires
 MCAgents on the server.
+
+## Documentation
+
+[Installation](wiki/installation.md) · [Configuration](wiki/configuration.md) ·
+[Capture](wiki/capture.md) · [Commands](wiki/commands.md) · [AI tools](wiki/ai-tools.md)

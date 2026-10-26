@@ -133,3 +133,10 @@ agents search that log semantically.
 * `/mclog help|status|search|recent|reload`; nodes `mcvassago.mclog.*`, all op.
 * Tests: `LogConfigTest`, `TargetsTest`, `CaptureTest` (12).
 * Next: task 6 writes the wiki.
+
+### Task 6 — docs/wiki
+
+* `wiki/installation.md`, `configuration.md`, `capture.md`, `commands.md`,
+  `ai-tools.md`, indexed by the new `.agents/index/project-wiki-index.md` (routed from
+  the root index). README links them.
+* Next: task 7 sets `project-version=0.1.0` and records the release.
