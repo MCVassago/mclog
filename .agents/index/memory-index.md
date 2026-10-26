@@ -13,3 +13,4 @@ description: Index of memory — task records an agent reads to continue work in
 | File | Purpose |
 |---|---|
 | [`../memory/tasks/mclog-bootstrap.md`](../memory/tasks/mclog-bootstrap.md) | Record of the initial build of MCLog, task by task, through release 0.1.0. |
+| [`../memory/tasks/capture-srp.md`](../memory/tasks/capture-srp.md) | Record of splitting the event and packet capture into single-responsibility classes, through release 0.2.0. |
