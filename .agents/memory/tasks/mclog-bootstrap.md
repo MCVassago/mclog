@@ -5,7 +5,7 @@ description: Task record for the initial MCLog build — the agreed plan and one
 
 # MCLog bootstrap
 
-**Status:** in progress
+**Status:** complete
 
 ## Goal
 
@@ -51,13 +51,13 @@ agents search that log semantically.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/mclog-plan` | |
-| 2 | Gradle multi-project build and CI callers | `build/gradle` | |
-| 3 | Log storage and embeddings | `feat/storage` | |
-| 4 | AI tools | `feat/tools` | |
-| 5 | Capture, agent pipeline and `/mclog` | `feat/capture` | |
-| 6 | Wiki and README | `docs/wiki` | |
-| 7 | Release | `release/0.1.0` | |
+| 1 | Task record | `chore/mclog-plan` | #1 |
+| 2 | Gradle multi-project build and CI callers | `build/gradle` | #2 |
+| 3 | Log storage and embeddings | `feat/storage` | #3 |
+| 4 | AI tools | `feat/tools` | #4 |
+| 5 | Capture, agent pipeline and `/mclog` | `feat/capture` | #5 |
+| 6 | Wiki and README | `docs/wiki` | #6 |
+| 7 | Release | `release/0.1.0` | #7 |
 
 ## Progress
 
@@ -140,3 +140,10 @@ agents search that log semantically.
   `ai-tools.md`, indexed by the new `.agents/index/project-wiki-index.md` (routed from
   the root index). README links them.
 * Next: task 7 sets `project-version=0.1.0` and records the release.
+
+### Task 7 — release/0.1.0
+
+* `project-version=0.1.0` and `wiki/logs/0/1/0/CHANGELOG.md`.
+* Pull requests: #1 plan, #2 build, #3 storage, #4 tools, #5 capture, #6 wiki, #7
+  release, merged in that order with rebase.
+* Status: complete; released by merging #7.
