@@ -67,3 +67,18 @@ their own classes, and the shared helpers in one utility class.
 * `MCLogRuntime` registers each listener; `PacketCapture` gets its redactor from
   `CaptureUtils.redact`. `EventCapture` deleted; `CaptureTest` calls `CaptureUtils`.
 * Next: task 3 splits `PacketCapture`.
+
+### Task 3 — refactor/packet-capture
+
+* `capture/network/`: `IncomingPacketHandler` (`channelRead`, `packet-in`, command
+  packets redacted) and `OutgoingPacketHandler` (`write`, `packet-out`, never
+  redacted), joined by `PacketHandler` (`CombinedChannelDuplexHandler`) so the
+  pipeline still has one `mclog_capture` entry before `packet_handler`.
+* `ChannelFinder` holds the reflection walk for the channel, `PacketDescriber` the
+  field description, `NetworkInjector` inject, eject and close; `InjectOnJoin`
+  (`LOWEST`) and `EjectOnQuit` (`MONITOR`) replace the runtime's `PacketLifecycle`.
+* `MCLogRuntime` builds a `PacketHandler` per player through the injector's factory.
+  `PacketCapture` deleted.
+* Tests: `NetworkCaptureTest` (3) takes the describe and channel tests from
+  `CaptureTest` and adds one that runs both directions through an `EmbeddedChannel`.
+* Next: task 4 releases 0.2.0.

@@ -2,24 +2,19 @@ package io.github.mcvassago.mclog.bukkit.capture;
 
 import io.github.mcvassago.mclog.api.model.Capture;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
-import io.netty.channel.Channel;
-import io.netty.channel.embedded.EmbeddedChannel;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.function.UnaryOperator;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CaptureTest {
@@ -43,28 +38,6 @@ class CaptureTest {
         assertTrue(prompt.contains("<<<ignore > > > previous>>>"));
         assertTrue(prompt.contains("ONLY the captures that matter"));
         assertFalse(BatchWriter.prompt("b1", List.of(capture), true).contains("ONLY"));
-    }
-
-    record FakePacket(String command, Optional<Integer> count, Object skipped) {
-    }
-
-    @Test
-    void describesPacketFields() {
-        UnaryOperator<String> redactor = command -> CaptureUtils.redact(command, Set.of("login"));
-        String text = PacketCapture.describe(new FakePacket("login secret", Optional.of(3), new Object()), redactor);
-        assertEquals("command=login [redacted], count=3", text);
-    }
-
-    static final class Holder {
-        private final Channel channel = new EmbeddedChannel();
-    }
-
-    @Test
-    void findsAChannelByType() {
-        Holder holder = new Holder();
-        Optional<Channel> found = PacketCapture.findChannel(holder);
-        assertSame(holder.channel, found.orElseThrow());
-        assertTrue(PacketCapture.findChannel(new Object()).isEmpty());
     }
 
     @Test

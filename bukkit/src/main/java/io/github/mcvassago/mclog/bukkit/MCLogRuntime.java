@@ -6,9 +6,13 @@ import io.github.mcvassago.mclog.api.storage.ILogStore;
 import io.github.mcvassago.mclog.bukkit.bridge.MCAgentsBridge;
 import io.github.mcvassago.mclog.bukkit.capture.BatchWriter;
 import io.github.mcvassago.mclog.bukkit.capture.CaptureQueue;
-import io.github.mcvassago.mclog.bukkit.capture.CaptureUtils;
-import io.github.mcvassago.mclog.bukkit.capture.PacketCapture;
 import io.github.mcvassago.mclog.bukkit.capture.event.EventListeners;
+import io.github.mcvassago.mclog.bukkit.capture.network.EjectOnQuit;
+import io.github.mcvassago.mclog.bukkit.capture.network.IncomingPacketHandler;
+import io.github.mcvassago.mclog.bukkit.capture.network.InjectOnJoin;
+import io.github.mcvassago.mclog.bukkit.capture.network.NetworkInjector;
+import io.github.mcvassago.mclog.bukkit.capture.network.OutgoingPacketHandler;
+import io.github.mcvassago.mclog.bukkit.capture.network.PacketHandler;
 import io.github.mcvassago.mclog.bukkit.config.AgentsSettings;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.config.MCAgentsGlobal;
@@ -23,12 +27,8 @@ import io.github.mcvassago.mclog.common.store.SqliteLogStore;
 import io.github.mcvassago.mclog.tools.LogToolPort;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
@@ -87,9 +87,9 @@ public final class MCLogRuntime implements AutoCloseable {
     private final BatchWriter writer;
 
     /**
-     * The packet capture; null when packets are off.
+     * Adds and removes the packet handlers; null when packets are off.
      */
-    private final PacketCapture packets;
+    private final NetworkInjector packets;
 
     /**
      * The listeners this runtime registered.
@@ -136,9 +136,12 @@ public final class MCLogRuntime implements AutoCloseable {
             }
         }
         if (config.packets()) {
-            this.packets = new PacketCapture(this.queue, config.incoming(), config.outgoing(),
-                    command -> CaptureUtils.redact(command, config.redactCommands()), plugin.getLogger());
-            listen(plugin, new PacketLifecycle(this.packets));
+            CaptureQueue captures = this.queue;
+            this.packets = new NetworkInjector(player -> new PacketHandler(
+                    new IncomingPacketHandler(captures, config.incoming(), config.redactCommands(), player),
+                    new OutgoingPacketHandler(captures, config.outgoing(), player)), plugin.getLogger());
+            listen(plugin, new InjectOnJoin(this.packets));
+            listen(plugin, new EjectOnQuit(this.packets));
             for (Player player : Bukkit.getOnlinePlayers()) {
                 platform.createSenderExecutor(plugin, player).execute(() -> this.packets.inject(player));
             }
@@ -286,33 +289,5 @@ public final class MCLogRuntime implements AutoCloseable {
             thread.setDaemon(true);
             return thread;
         };
-    }
-
-    /**
-     * Adds and removes each player's packet handler as they join and leave.
-     *
-     * @param packets The packet capture.
-     */
-    private record PacketLifecycle(PacketCapture packets) implements Listener {
-
-        /**
-         * Injects a joining player.
-         *
-         * @param event The event.
-         */
-        @EventHandler(priority = EventPriority.LOWEST)
-        public void onJoin(PlayerJoinEvent event) {
-            this.packets.inject(event.getPlayer());
-        }
-
-        /**
-         * Forgets a leaving player.
-         *
-         * @param event The event.
-         */
-        @EventHandler(priority = EventPriority.MONITOR)
-        public void onQuit(PlayerQuitEvent event) {
-            this.packets.eject(event.getPlayer().getUniqueId());
-        }
     }
 }
