@@ -1,0 +1,68 @@
+---
+name: mclog-bootstrap
+description: Task record for the initial MCLog build — the agreed plan and one entry per task, through the first release.
+---
+
+# MCLog bootstrap
+
+**Status:** in progress
+
+## Goal
+
+An asynchronous background logging plugin for SpigotMC, PaperMC and FoliaMC that
+captures server events, commands and packets in both directions, has an MCAgents agent
+write each worthwhile capture to a log database with a vector embedding, and lets
+agents search that log semantically.
+
+## Objective
+
+* `./gradlew build` passes on the multi-project build, laid out like MCPackage and
+  MCIdentity, with `platforms:engine` shading the universal jar.
+* MCLog depends on MCAgents only (`depend: [MCAgents]`).
+* `mode: all` writes every capture through the agent; `mode: filter` has the agent judge
+  each capture and write only the important ones.
+* Incoming and outgoing packets are captured per player, including output other plugins
+  send that no Bukkit event reports.
+* Every entry names each involved player by exact name and UUID.
+* Each entry gets an embedding from the configured embedding model, stored in
+  `log_embeddings`; `get_log_contents` searches by vector similarity.
+* `config.yml` carries `mode` and the nine-modality `agents` block, all `global`.
+* Thin Publish/Release callers of the shared MCEngine/actions workflows; the first
+  release published.
+
+## Decisions taken while the owner was away
+
+| Question | Choice |
+|---|---|
+| First version | `0.1.0`; `0.0.0` until the release task. |
+| How MCLog reaches MCAgents | Reflection, like every other plugin: MCPaimon's GitHub Packages registry is not readable from MCVassago's CI. `depend: [MCAgents]` makes it a hard dependency at load time. |
+| Published modules | `api`, `common`, `bukkit` (as in MCPackage); `tools` and `platforms:*` are bundled into the engine jar only. |
+| How "the agent writes the log" | The agent is sent each batch of captures with exactly one tool, `write_log_contents`, through `MCAgentsProvider#sendPromptWithTools`; the tool inserts the row and its embedding. The tool only accepts the server caller and an open batch id, so nobody else can forge entries. |
+| Guaranteeing player names and UUIDs | The prompt requires them, and `write_log_contents` appends `Name (uuid)` for any involved player the agent left out. |
+| A capture the agent did not write | `all` mode writes it with a plain formatter as a fallback (`agent.fallback_write`, default true); `filter` mode drops it as unimportant. |
+| Packet capture | A Netty duplex handler inserted before `packet_handler` in each player's channel, found by reflection by field type (mapping independent); `compileOnly` netty, provided by the server. Noisy packets are excluded by a configurable name filter. |
+| Database | `sqlite` (default, embeddings as JSON text, cosine similarity in Java) and `postgresql` (the reference schema with pgvector `VECTOR(1536)`, `<=>` search). Drivers via plugin.yml `libraries`. |
+| Embeddings | OpenRouter's `/api/v1/embeddings`, model from `agents.embeddings`. `global` resolves from MCAgents; when that is blank or `openrouter/free` (a chat router, not an embedding model) MCLog uses `openai/text-embedding-3-small`, which returns 1536 dimensions. |
+| Which modality does what | `text` formats entries, `decisions` judges importance in `filter` mode, `embeddings` embeds. |
+| Tool audience | `get_player_uuid` / `get_player_name`: any player or the server. `get_log_contents` / `get_recent_logs`: the server, an operator, or a player with `mcvassago.mclog.search` (OP first, then the node, else denied). `write_log_contents`: the server caller only. |
+| Permission nodes | `mcvassago.mclog.{help,search,status,reload}` default op, wildcard `mcvassago.mclog.*`. |
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | Task record | `chore/mclog-plan` | |
+| 2 | Gradle multi-project build and CI callers | `build/gradle` | |
+| 3 | Log storage and embeddings | `feat/storage` | |
+| 4 | AI tools | `feat/tools` | |
+| 5 | Capture, agent pipeline and `/mclog` | `feat/capture` | |
+| 6 | Wiki and README | `docs/wiki` | |
+| 7 | Release | `release/0.1.0` | |
+
+## Progress
+
+### Task 1 — chore/mclog-plan
+
+* Added `.gitignore` (with `.agents/plans/` excluded), `.gitattributes`, `AGENTS.md`, the
+  root and memory indexes, and this record.
+* Next: task 2 adds the Gradle build at `project-version=0.0.0` and the workflows.
