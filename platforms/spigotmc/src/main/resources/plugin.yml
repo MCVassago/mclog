@@ -1,0 +1,16 @@
+name: ${name}
+version: ${version}
+main: io.github.mcvassago.mclog.spigotmc.MCLogPlugin
+api-version: '1.20'
+author: MCVassago
+description: Asynchronous background logging for SpigotMC, PaperMC and FoliaMC, written and searched by MCAgents
+
+# MCLog is built on MCAgents: the agent writes every log entry and the AI tools
+# are registered with it, so MCAgents must be installed and loads first.
+depend: [MCAgents]
+
+# Database drivers the server does not ship, downloaded by the server at
+# startup instead of being shaded. SQLite is bundled with every server.
+libraries:
+  - com.zaxxer:HikariCP:7.0.2
+  - org.postgresql:postgresql:42.7.8
