@@ -67,7 +67,7 @@ public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("Authorization", "Bearer " + token.strip());
         headers.put("Content-Type", "application/json");
-        headers.put("HTTP-Referer", "https://github.com/MCVassago/mclog");
+        headers.put("HTTP-Referer", "https://github.com/MCVassago");
         headers.put("X-Title", "MCLog");
 
         HttpPoster.Response response;
