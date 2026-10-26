@@ -28,10 +28,10 @@ class CaptureTest {
 
     @Test
     void redactsSensitiveCommandsOnly() {
-        EventCapture events = new EventCapture(null, Set.of("login"));
-        assertEquals("/login [redacted]", events.redact("/login hunter2"));
-        assertEquals("authme:login [redacted]", events.redact("authme:login hunter2"));
-        assertEquals("/msg Alex hi", events.redact("/msg Alex hi"));
+        Set<String> redact = Set.of("login");
+        assertEquals("/login [redacted]", CaptureUtils.redact("/login hunter2", redact));
+        assertEquals("authme:login [redacted]", CaptureUtils.redact("authme:login hunter2", redact));
+        assertEquals("/msg Alex hi", CaptureUtils.redact("/msg Alex hi", redact));
     }
 
     @Test
@@ -50,7 +50,7 @@ class CaptureTest {
 
     @Test
     void describesPacketFields() {
-        UnaryOperator<String> redactor = new EventCapture(null, Set.of("login"))::redact;
+        UnaryOperator<String> redactor = command -> CaptureUtils.redact(command, Set.of("login"));
         String text = PacketCapture.describe(new FakePacket("login secret", Optional.of(3), new Object()), redactor);
         assertEquals("command=login [redacted], count=3", text);
     }
