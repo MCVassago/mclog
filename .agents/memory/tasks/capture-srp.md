@@ -55,3 +55,15 @@ their own classes, and the shared helpers in one utility class.
 
 * This record, indexed in `.agents/index/memory-index.md`.
 * Next: task 2 adds `CaptureUtils` and the event listeners.
+
+### Task 2 — refactor/event-capture
+
+* `capture/CaptureUtils`: `of(Player)` and `redact(String, Set<String>)`, moved
+  unchanged from `EventCapture`.
+* `capture/event/`: `JoinEvent`, `QuitEvent`, `KickEvent`, `ChatEvent`,
+  `CommandEvent`, `ConsoleCommandEvent`, `DeathEvent`, `GameModeEvent`, `WorldEvent`,
+  one `@EventHandler` each with the priority and `ignoreCancelled` of the method it
+  replaces; `EventListeners.create(queue, redact)` builds them in the old method order.
+* `MCLogRuntime` registers each listener; `PacketCapture` gets its redactor from
+  `CaptureUtils.redact`. `EventCapture` deleted; `CaptureTest` calls `CaptureUtils`.
+* Next: task 3 splits `PacketCapture`.

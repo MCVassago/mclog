@@ -6,8 +6,9 @@ import io.github.mcvassago.mclog.api.storage.ILogStore;
 import io.github.mcvassago.mclog.bukkit.bridge.MCAgentsBridge;
 import io.github.mcvassago.mclog.bukkit.capture.BatchWriter;
 import io.github.mcvassago.mclog.bukkit.capture.CaptureQueue;
-import io.github.mcvassago.mclog.bukkit.capture.EventCapture;
+import io.github.mcvassago.mclog.bukkit.capture.CaptureUtils;
 import io.github.mcvassago.mclog.bukkit.capture.PacketCapture;
+import io.github.mcvassago.mclog.bukkit.capture.event.EventListeners;
 import io.github.mcvassago.mclog.bukkit.config.AgentsSettings;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.config.MCAgentsGlobal;
@@ -129,13 +130,14 @@ public final class MCLogRuntime implements AutoCloseable {
         this.queue = new CaptureQueue(queue.capacity(), queue.batchSize(), queue.flushSeconds(), queue.workers(),
                 this.writer::write, plugin.getLogger());
 
-        EventCapture events = new EventCapture(this.queue, config.redactCommands());
         if (config.events()) {
-            listen(plugin, events);
+            for (Listener listener : EventListeners.create(this.queue, config.redactCommands())) {
+                listen(plugin, listener);
+            }
         }
         if (config.packets()) {
-            this.packets = new PacketCapture(this.queue, config.incoming(), config.outgoing(), events::redact,
-                    plugin.getLogger());
+            this.packets = new PacketCapture(this.queue, config.incoming(), config.outgoing(),
+                    command -> CaptureUtils.redact(command, config.redactCommands()), plugin.getLogger());
             listen(plugin, new PacketLifecycle(this.packets));
             for (Player player : Bukkit.getOnlinePlayers()) {
                 platform.createSenderExecutor(plugin, player).execute(() -> this.packets.inject(player));
