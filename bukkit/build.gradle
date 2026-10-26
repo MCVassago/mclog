@@ -34,6 +34,7 @@ dependencies {
     compileOnly 'io.netty:netty-transport:4.2.3.Final'
 
     testImplementation 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
+    testImplementation 'io.netty:netty-transport:4.2.3.Final'
     testImplementation project(':api')
     testImplementation project(':common')
     testImplementation project(':tools')

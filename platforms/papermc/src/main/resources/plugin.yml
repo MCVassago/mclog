@@ -14,3 +14,31 @@ depend: [MCAgents]
 libraries:
   - com.zaxxer:HikariCP:7.0.2
   - org.postgresql:postgresql:42.7.8
+
+commands:
+  mclog:
+    description: Search the activity log and see MCLog's state.
+    usage: /mclog <help|status|search|recent|reload>
+
+# Every node defaults to op: the log records what every player did.
+permissions:
+  mcvassago.mclog.*:
+    description: Every MCLog permission.
+    default: op
+    children:
+      mcvassago.mclog.help: true
+      mcvassago.mclog.status: true
+      mcvassago.mclog.search: true
+      mcvassago.mclog.reload: true
+  mcvassago.mclog.help:
+    description: Show the /mclog help menu.
+    default: op
+  mcvassago.mclog.status:
+    description: Show the capture queue and counts with /mclog status.
+    default: op
+  mcvassago.mclog.search:
+    description: Read the log with /mclog search and /mclog recent, and through the AI tools get_log_contents and get_recent_logs.
+    default: op
+  mcvassago.mclog.reload:
+    description: Reread config.yml with /mclog reload.
+    default: op
