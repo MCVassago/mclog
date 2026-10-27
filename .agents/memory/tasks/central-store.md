@@ -38,5 +38,5 @@ the one place that agent looks.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Central log store | `feat/central-store` | |
-| 2 | Release | `release/0.3.0` | |
+| 1 | Central log store | `feat/central-store` | #14 |
+| 2 | Release | `release/0.3.0` | #15 |
