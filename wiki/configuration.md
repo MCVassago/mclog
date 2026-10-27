@@ -41,7 +41,7 @@ MCAgents' placeholder key `openrouter_api_key` counts as no key.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `type` | `sqlite` | `sqlite` or `postgresql`. |
+| `type` | `sqlite` | `sqlite`, `postgresql`, or `central` (below). |
 | `sqlite.file` | `mclog.db` | The file, in `plugins/MCLog/`. |
 | `postgresql.host`, `port`, `database` | `localhost`, `5432`, `mclog` | The server. |
 | `postgresql.username`, `password` | `mclog`, empty | The login. The password is never logged. |
@@ -72,6 +72,24 @@ PostgreSQL runs `CREATE EXTENSION IF NOT EXISTS vector` first and searches with
 pgvector's cosine distance. SQLite keeps the same tables with an `INTEGER` key and the
 vector stored as text, and ranks matches in Java. An entry whose embedding fails is kept
 without one: `/mclog recent` shows it, a search does not.
+
+## `central_server`
+
+Used when `database.type` is `central`. The same block, with the same shape, in every
+plugin on the network.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `url` | `https://api.server.com` | The central server ([`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs), 0.1.0 or later), no trailing slash. |
+| `token` | empty | Its `SERVER_API_TOKEN`. Never logged. |
+| `timeout_seconds` | `120` | How long one request may take. |
+
+With `central`, entries and embeddings go to the server under `/api/mclog`, and the
+vector search runs there, so every game server's log is in one place. It creates its own
+tables and takes vectors of any length. This is also the store the central server's own
+agent searches when MCAgents' `ask_global` asks it something. The client is
+`io.github.mcvassago.mclog.common.central.CentralLogStore`; if the server cannot be
+reached at start, MCLog reports it and does not start, as with an unreachable PostgreSQL.
 
 ## `queue`
 
