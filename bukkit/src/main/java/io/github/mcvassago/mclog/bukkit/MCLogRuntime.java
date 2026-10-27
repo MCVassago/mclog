@@ -22,6 +22,7 @@ import io.github.mcvassago.mclog.common.embedding.JdkHttpPoster;
 import io.github.mcvassago.mclog.common.embedding.OpenRouterEmbeddingClient;
 import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
 import io.github.mcvassago.mclog.common.service.LogService;
+import io.github.mcvassago.mclog.common.central.CentralLogStore;
 import io.github.mcvassago.mclog.common.store.PostgresLogStore;
 import io.github.mcvassago.mclog.common.store.SqliteLogStore;
 import io.github.mcvassago.mclog.tools.LogToolPort;
@@ -107,9 +108,12 @@ public final class MCLogRuntime implements AutoCloseable {
      */
     public MCLogRuntime(JavaPlugin plugin, PlatformSupport platform, MCAgentsBridge bridge, LogConfig config) {
         this.config = config;
-        this.store = "postgresql".equals(config.databaseType())
-                ? new PostgresLogStore(config.postgres(), plugin.getLogger())
-                : new SqliteLogStore(plugin.getDataFolder().toPath().resolve(config.sqliteFile()));
+        this.store = switch (config.databaseType()) {
+            case "postgresql" -> new PostgresLogStore(config.postgres(), plugin.getLogger());
+            case "central" -> new CentralLogStore(config.central().url(), config.central().token(),
+                    config.central().timeoutSeconds());
+            default -> new SqliteLogStore(plugin.getDataFolder().toPath().resolve(config.sqliteFile()));
+        };
         try {
             this.store.initialize();
         } catch (RuntimeException e) {

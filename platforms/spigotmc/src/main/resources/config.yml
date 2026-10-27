@@ -45,7 +45,10 @@ agents:
   audio: global
 
 database:
-  # sqlite (a file in this plugin's folder) or postgresql (with pgvector).
+  # sqlite (a file in this plugin's folder), postgresql (with pgvector), or
+  # central: the central server in 'central_server' below keeps every game
+  # server's log in one place and runs the vector search. It is also what the
+  # central server's own agent searches for MCAgents' ask_global.
   type: sqlite
   sqlite:
     file: mclog.db
@@ -57,6 +60,17 @@ database:
     password: ""
     ssl: false
     pool_size: 4
+
+# Central server (MCEngine/server-expressjs), used when database.type is
+# "central". Every game server on the network, and every plugin on it, points
+# at the same deployment.
+central_server:
+  # Base URL of the central server (no trailing slash)
+  url: "https://api.server.com"
+  # Bearer token matching the central server SERVER_API_TOKEN value
+  token: ""
+  # HTTP request timeout in seconds
+  timeout_seconds: 120
 
 queue:
   # The most captures waiting to be written; newer captures are dropped and
