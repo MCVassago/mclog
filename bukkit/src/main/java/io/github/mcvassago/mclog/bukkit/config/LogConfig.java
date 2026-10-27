@@ -14,9 +14,10 @@ import java.util.stream.Collectors;
  * @param enabled        False to keep the plugin installed but switched off.
  * @param mode           How the agent treats captures.
  * @param agents         The {@code agents} block.
- * @param databaseType   {@code sqlite} or {@code postgresql}.
+ * @param databaseType   {@code sqlite}, {@code postgresql} or {@code central}.
  * @param sqliteFile     The SQLite file, relative to the plugin folder.
  * @param postgres       The PostgreSQL connection.
+ * @param central        The central server, used when {@code databaseType} is {@code central}.
  * @param queue          The capture queue and its workers.
  * @param events         True to capture Bukkit events.
  * @param redactCommands Commands whose arguments are never logged, lower-cased.
@@ -25,7 +26,7 @@ import java.util.stream.Collectors;
  * @param outgoing       The server-to-client packet filter.
  */
 public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, String databaseType, String sqliteFile,
-                        PostgresSettings postgres, QueueSettings queue, boolean events, Set<String> redactCommands,
+                        PostgresSettings postgres, CentralSettings central, QueueSettings queue, boolean events, Set<String> redactCommands,
                         boolean packets, PacketFilter incoming, PacketFilter outgoing) {
 
     /**
@@ -46,6 +47,16 @@ public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, Strin
         static Mode parse(String value) {
             return "filter".equalsIgnoreCase((value == null) ? "" : value.strip()) ? FILTER : ALL;
         }
+    }
+
+    /**
+     * The top-level {@code central_server} block, the same in every plugin on the network.
+     *
+     * @param url            The central server's base URL.
+     * @param token          The Bearer token matching its {@code SERVER_API_TOKEN}.
+     * @param timeoutSeconds How long one request may take.
+     */
+    public record CentralSettings(String url, String token, int timeoutSeconds) {
     }
 
     /**
@@ -75,6 +86,10 @@ public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, Strin
                 config.getString("database.postgresql.password", ""),
                 config.getBoolean("database.postgresql.ssl", false),
                 clamp(config.getInt("database.postgresql.pool_size", 4), 1, 32));
+        CentralSettings central = new CentralSettings(
+                config.getString("central_server.url", ""),
+                config.getString("central_server.token", ""),
+                clamp(config.getInt("central_server.timeout_seconds", 120), 1, 3600));
         QueueSettings queue = new QueueSettings(
                 clamp(config.getInt("queue.capacity", 10000), 100, 1_000_000),
                 clamp(config.getInt("queue.batch_size", 25), 1, 100),
@@ -92,6 +107,7 @@ public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, Strin
                 config.getString("database.type", "sqlite").strip().toLowerCase(Locale.ROOT),
                 config.getString("database.sqlite.file", "mclog.db"),
                 postgres,
+                central,
                 queue,
                 config.getBoolean("capture.events", true),
                 redact,
