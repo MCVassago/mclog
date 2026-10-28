@@ -4,6 +4,7 @@ import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.ModelNames;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
 import io.github.mcvassago.mclog.bukkit.bridge.MCAgentsBridge;
+import io.github.mcvassago.mclog.bukkit.capture.AgentTarget;
 import io.github.mcvassago.mclog.bukkit.capture.BatchWriter;
 import io.github.mcvassago.mclog.bukkit.capture.CaptureQueue;
 import io.github.mcvassago.mclog.bukkit.capture.event.EventListeners;
@@ -177,7 +178,7 @@ public final class MCLogRuntime implements AutoCloseable {
      * @param global MCAgents' own settings.
      * @return The target.
      */
-    static BatchWriter.AgentTarget agentTarget(LogConfig config, AgentsSettings.Global global) {
+    static AgentTarget agentTarget(LogConfig config, AgentsSettings.Global global) {
         AgentsSettings agents = config.agents();
         String model = "";
         if (config.mode() == LogConfig.Mode.FILTER) {
@@ -186,7 +187,7 @@ public final class MCLogRuntime implements AutoCloseable {
         if (model.isBlank()) {
             model = agents.resolveModel(AgentsSettings.Modality.TEXT, global);
         }
-        return new BatchWriter.AgentTarget(model, token(agents, global));
+        return new AgentTarget(model, token(agents, global));
     }
 
     /**
