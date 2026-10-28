@@ -1,62 +1,38 @@
 package io.github.mcvassago.mclog.bukkit;
 
 import io.github.mcvassago.mclog.api.LogException;
-import io.github.mcvassago.mclog.api.ModelNames;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
 import io.github.mcvassago.mclog.bukkit.bridge.MCAgentsBridge;
-import io.github.mcvassago.mclog.bukkit.capture.AgentTarget;
 import io.github.mcvassago.mclog.bukkit.capture.BatchWriter;
 import io.github.mcvassago.mclog.bukkit.capture.CaptureQueue;
-import io.github.mcvassago.mclog.bukkit.capture.event.EventListeners;
-import io.github.mcvassago.mclog.bukkit.capture.network.EjectOnQuit;
-import io.github.mcvassago.mclog.bukkit.capture.network.IncomingPacketHandler;
-import io.github.mcvassago.mclog.bukkit.capture.network.InjectOnJoin;
-import io.github.mcvassago.mclog.bukkit.capture.network.NetworkInjector;
-import io.github.mcvassago.mclog.bukkit.capture.network.OutgoingPacketHandler;
-import io.github.mcvassago.mclog.bukkit.capture.network.PacketHandler;
+import io.github.mcvassago.mclog.bukkit.capture.CaptureRegistration;
 import io.github.mcvassago.mclog.bukkit.config.AgentsSettings;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.config.MCAgentsGlobal;
 import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import io.github.mcvassago.mclog.bukkit.tools.BukkitLogToolPort;
+import io.github.mcvassago.mclog.common.concurrent.DaemonThreads;
 import io.github.mcvassago.mclog.common.embedding.JdkHttpPoster;
 import io.github.mcvassago.mclog.common.embedding.OpenRouterEmbeddingClient;
-import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
 import io.github.mcvassago.mclog.common.service.LogService;
-import io.github.mcvassago.mclog.common.central.CentralLogStore;
-import io.github.mcvassago.mclog.common.store.PostgresLogStore;
-import io.github.mcvassago.mclog.common.store.SqliteLogStore;
 import io.github.mcvassago.mclog.tools.LogToolPort;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Everything one enable (or reload) of MCLog builds from {@code config.yml},
  * and tears down again on disable.
+ *
+ * <p>The store comes from {@link LogStores}, the models and key from
+ * {@link AgentTargets}, and the listeners and packet handlers from
+ * {@link CaptureRegistration}; this class wires them together and owns their
+ * lifecycle.</p>
  */
 public final class MCLogRuntime implements AutoCloseable {
-
-    /**
-     * The placeholder MCAgents ships for "no key".
-     */
-    static final String TOKEN_PLACEHOLDER = "openrouter_api_key";
-
-    /**
-     * A chat model id that cannot embed, replaced by the default embedding model.
-     */
-    static final String FREE_ROUTER = "openrouter/free";
 
     /**
      * The settings.
@@ -89,14 +65,9 @@ public final class MCLogRuntime implements AutoCloseable {
     private final BatchWriter writer;
 
     /**
-     * Adds and removes the packet handlers; null when packets are off.
+     * The registered listeners and packet handlers.
      */
-    private final NetworkInjector packets;
-
-    /**
-     * The listeners this runtime registered.
-     */
-    private final List<Listener> listeners = new ArrayList<>();
+    private final CaptureRegistration capture;
 
     /**
      * Builds and starts a runtime.
@@ -109,108 +80,21 @@ public final class MCLogRuntime implements AutoCloseable {
      */
     public MCLogRuntime(JavaPlugin plugin, PlatformSupport platform, MCAgentsBridge bridge, LogConfig config) {
         this.config = config;
-        this.store = switch (config.databaseType()) {
-            case "postgresql" -> new PostgresLogStore(config.postgres(), plugin.getLogger());
-            case "central" -> new CentralLogStore(config.central().url(), config.central().token(),
-                    config.central().timeoutSeconds());
-            default -> new SqliteLogStore(plugin.getDataFolder().toPath().resolve(config.sqliteFile()));
-        };
-        try {
-            this.store.initialize();
-        } catch (RuntimeException e) {
-            this.store.close();
-            throw e;
-        }
+        this.store = LogStores.open(plugin, config);
         AgentsSettings agents = config.agents();
         MCAgentsGlobal global = new MCAgentsGlobal();
         LogService logs = new LogService(this.store,
                 new OpenRouterEmbeddingClient(new JdkHttpPoster(Duration.ofSeconds(30)),
                         OpenRouterEmbeddingClient.DEFAULT_BASE_URL));
-        this.background = Executors.newFixedThreadPool(2, daemon("MCLog-db"));
-        this.port = new BukkitLogToolPort(plugin, platform, logs, () -> embeddingTarget(agents, global),
+        this.background = Executors.newFixedThreadPool(2, DaemonThreads.named("MCLog-db"));
+        this.port = new BukkitLogToolPort(plugin, platform, logs, () -> AgentTargets.embedding(agents, global),
                 this.background);
-        this.writer = new BatchWriter(config, bridge, this.port, () -> agentTarget(config, global),
+        this.writer = new BatchWriter(config, bridge, this.port, () -> AgentTargets.agent(config, global),
                 plugin.getLogger());
         LogConfig.QueueSettings queue = config.queue();
         this.queue = new CaptureQueue(queue.capacity(), queue.batchSize(), queue.flushSeconds(), queue.workers(),
                 this.writer::write, plugin.getLogger());
-
-        if (config.events()) {
-            for (Listener listener : EventListeners.create(this.queue, config.redactCommands())) {
-                listen(plugin, listener);
-            }
-        }
-        if (config.packets()) {
-            CaptureQueue captures = this.queue;
-            this.packets = new NetworkInjector(player -> new PacketHandler(
-                    new IncomingPacketHandler(captures, config.incoming(), config.redactCommands(), player),
-                    new OutgoingPacketHandler(captures, config.outgoing(), player)), plugin.getLogger());
-            listen(plugin, new InjectOnJoin(this.packets));
-            listen(plugin, new EjectOnQuit(this.packets));
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                platform.createSenderExecutor(plugin, player).execute(() -> this.packets.inject(player));
-            }
-        } else {
-            this.packets = null;
-        }
-    }
-
-    /**
-     * Resolves the embedding model and key.
-     *
-     * @param agents The {@code agents} block.
-     * @param global MCAgents' own settings.
-     * @return The target; the default embedding model when none usable is set.
-     */
-    static EmbeddingTarget embeddingTarget(AgentsSettings agents, AgentsSettings.Global global) {
-        String model = agents.resolveModel(AgentsSettings.Modality.EMBEDDINGS, global);
-        if (model.isBlank() || FREE_ROUTER.equals(model)) {
-            model = ModelNames.DEFAULT_EMBEDDING_MODEL;
-        }
-        return new EmbeddingTarget(model, token(agents, global));
-    }
-
-    /**
-     * Resolves the agent's model and key: {@code text} in mode {@code all},
-     * {@code decisions} (or {@code text} when it is unset) in mode {@code filter}.
-     *
-     * @param config The settings.
-     * @param global MCAgents' own settings.
-     * @return The target.
-     */
-    static AgentTarget agentTarget(LogConfig config, AgentsSettings.Global global) {
-        AgentsSettings agents = config.agents();
-        String model = "";
-        if (config.mode() == LogConfig.Mode.FILTER) {
-            model = agents.resolveModel(AgentsSettings.Modality.DECISIONS, global);
-        }
-        if (model.isBlank()) {
-            model = agents.resolveModel(AgentsSettings.Modality.TEXT, global);
-        }
-        return new AgentTarget(model, token(agents, global));
-    }
-
-    /**
-     * Resolves the key, treating MCAgents' placeholder as no key.
-     *
-     * @param agents The {@code agents} block.
-     * @param global MCAgents' own settings.
-     * @return The key, or blank.
-     */
-    private static String token(AgentsSettings agents, AgentsSettings.Global global) {
-        String token = agents.resolveToken(global);
-        return TOKEN_PLACEHOLDER.equalsIgnoreCase(token) ? "" : token;
-    }
-
-    /**
-     * Registers a listener and remembers it for {@link #close()}.
-     *
-     * @param plugin   The plugin.
-     * @param listener The listener.
-     */
-    private void listen(JavaPlugin plugin, Listener listener) {
-        plugin.getServer().getPluginManager().registerEvents(listener, plugin);
-        this.listeners.add(listener);
+        this.capture = new CaptureRegistration(plugin, platform, config, this.queue);
     }
 
     /**
@@ -264,12 +148,7 @@ public final class MCLogRuntime implements AutoCloseable {
      */
     @Override
     public void close() {
-        for (Listener listener : this.listeners) {
-            HandlerList.unregisterAll(listener);
-        }
-        if (this.packets != null) {
-            this.packets.close();
-        }
+        this.capture.close();
         // Bounded so a slow agent cannot hold a server shutdown for minutes.
         this.queue.close(Math.min(this.config.queue().timeoutSeconds(), 15));
         this.background.shutdown();
@@ -279,20 +158,5 @@ public final class MCLogRuntime implements AutoCloseable {
             Thread.currentThread().interrupt();
         }
         this.store.close();
-    }
-
-    /**
-     * Daemon threads with a name.
-     *
-     * @param prefix The name prefix.
-     * @return The factory.
-     */
-    private static ThreadFactory daemon(String prefix) {
-        AtomicInteger count = new AtomicInteger();
-        return runnable -> {
-            Thread thread = new Thread(runnable, prefix + "-" + count.incrementAndGet());
-            thread.setDaemon(true);
-            return thread;
-        };
     }
 }
