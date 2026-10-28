@@ -5,7 +5,7 @@ description: Task record for tightening the /mclog permissions and splitting the
 
 # Plugin refactor and command permissions
 
-**Status:** in progress
+**Status:** complete
 
 ## Goal
 
@@ -37,9 +37,9 @@ files.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Command permissions | `refactor/command-permissions` | |
-| 2 | Single-responsibility split | `refactor/single-responsibility` | |
-| 3 | Release | `release/0.4.0` | |
+| 1 | Command permissions | `refactor/command-permissions` | #16 |
+| 2 | Single-responsibility split | `refactor/single-responsibility` | #17 |
+| 3 | Release | `release/0.4.0` | #18 |
 
 ### Task 1 — refactor/command-permissions
 
@@ -72,3 +72,9 @@ files.
 * Tests follow the moved statics (`BatchPrompt.build`, `AgentTargets.embedding/agent`).
   No config key, schema, message, node or `api` type changed. `./gradlew build` passes.
 * Next: task 3 releases 0.4.0.
+
+### Task 3 — release/0.4.0
+
+* `project-version=0.4.0` and `wiki/logs/0/4/0/CHANGELOG.md`.
+* Pull requests: #16 permissions, #17 split, #18 release, merged in that order with rebase.
+* Status: complete; released by merging #18.
