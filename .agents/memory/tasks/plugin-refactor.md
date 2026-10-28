@@ -54,3 +54,21 @@ files.
 * `MCLogCommand`: tab completion and the help menu show only subcommands the sender holds.
 * `Permissions.USE` added; `wiki/commands.md` lists the command node and defaults.
 * Next: task 2 splits the hot-spot classes.
+
+### Task 2 — refactor/single-responsibility
+
+* `command/`: `MCLogCommand` only routes and tab-completes; `HelpCommand`,
+  `StatusCommand`, `SearchCommand`, `RecentCommand`, `ReloadCommand` implement
+  `SubCommand`, and `CommandContext` holds the shared check, runtime lookup and reply.
+* `capture/`: `BatchWriter` → `BatchPrompt` (prompt), `PlainEntryWriter` (plain
+  fallback), `WarningThrottle` (rate-limited warnings), `AgentTarget` (own file);
+  `CaptureQueue` → `BatchWorkers` (writer pool and writing count);
+  `CaptureRegistration` takes the listeners and packet handlers out of the runtime.
+* `MCLogRuntime` → `LogStores` (store selection and initialize), `AgentTargets`
+  (models and key); `common.concurrent.DaemonThreads` replaces two copied thread factories.
+* `common/store`: `PostgresLogStore` → `PostgresPool`, `PostgresSchema`; `LogRows` holds
+  the `recent`/`count` queries and row mapping both JDBC stores had copied.
+* `common/central`: `CentralLogStore` → `CentralHttp` (requests), `CentralJson` (mapping).
+* Tests follow the moved statics (`BatchPrompt.build`, `AgentTargets.embedding/agent`).
+  No config key, schema, message, node or `api` type changed. `./gradlew build` passes.
+* Next: task 3 releases 0.4.0.
