@@ -30,9 +30,9 @@ class TargetsTest {
     @Test
     void embeddingsFallBackWhenMCAgentsNamesTheFreeRouter() {
         AgentsSettings agents = new AgentsSettings("global", Map.of());
-        assertEquals(ModelNames.DEFAULT_EMBEDDING_MODEL, MCLogRuntime.embeddingTarget(agents,
+        assertEquals(ModelNames.DEFAULT_EMBEDDING_MODEL, AgentTargets.embedding(agents,
                 global(Map.of(AgentsSettings.Modality.EMBEDDINGS, "openrouter/free"), "k")).model());
-        assertEquals("openai/text-embedding-3-large", MCLogRuntime.embeddingTarget(agents,
+        assertEquals("openai/text-embedding-3-large", AgentTargets.embedding(agents,
                 global(Map.of(AgentsSettings.Modality.EMBEDDINGS, "OpenAI/Text-Embedding-3-Large"), "k")).model());
     }
 
@@ -41,16 +41,16 @@ class TargetsTest {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("mode", "filter");
         LogConfig config = LogConfig.read(yaml);
-        assertEquals("a/decide", MCLogRuntime.agentTarget(config, global(Map.of(
+        assertEquals("a/decide", AgentTargets.agent(config, global(Map.of(
                 AgentsSettings.Modality.DECISIONS, "a/decide", AgentsSettings.Modality.TEXT, "a/text"), "k")).model());
-        assertEquals("a/text", MCLogRuntime.agentTarget(config, global(Map.of(
+        assertEquals("a/text", AgentTargets.agent(config, global(Map.of(
                 AgentsSettings.Modality.TEXT, "a/text"), "k")).model());
     }
 
     @Test
     void thePlaceholderKeyIsNoKey() {
         LogConfig config = LogConfig.read(new YamlConfiguration());
-        assertFalse(MCLogRuntime.agentTarget(config, global(Map.of(AgentsSettings.Modality.TEXT, "a/text"),
+        assertFalse(AgentTargets.agent(config, global(Map.of(AgentsSettings.Modality.TEXT, "a/text"),
                 "openrouter_api_key")).usable());
     }
 }
