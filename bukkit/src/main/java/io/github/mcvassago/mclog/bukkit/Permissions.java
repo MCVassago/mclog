@@ -8,6 +8,13 @@ import io.github.mcvassago.mclog.tools.LogTools;
 public final class Permissions {
 
     /**
+     * The {@code /mclog} command itself, declared as its {@code permission} in
+     * {@code plugin.yml}. Every subcommand node grants it as a child, so a
+     * holder of any one of them can run the command.
+     */
+    public static final String USE = "mcvassago.mclog.use";
+
+    /**
      * {@code /mclog help}.
      */
     public static final String HELP = "mcvassago.mclog.help";
