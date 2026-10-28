@@ -2,6 +2,7 @@ package io.github.mcvassago.mclog.bukkit.capture;
 
 import io.github.mcvassago.mclog.api.model.Capture;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
+import io.github.mcvassago.mclog.common.concurrent.DaemonThreads;
 import io.github.mcvassago.mclog.common.format.Contents;
 
 import java.time.Instant;
@@ -9,26 +10,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * The bounded queue every capture goes into, and the threads that drain it.
+ * The bounded queue every capture goes into, and the flusher that cuts it
+ * into batches.
  *
  * <p>{@link #offer} never blocks and never touches the server: it is called
  * from server threads, region threads and Netty threads alike. A flusher
- * thread cuts the queue into batches, by size or after a delay, and a fixed
- * pool of workers hands each batch to the writer, so several batches are
- * written at once without ever running on a server thread.</p>
+ * thread cuts the queue into batches, by size or after a delay, and hands
+ * each to {@link BatchWorkers}, so several batches are written at once
+ * without ever running on a server thread.</p>
  */
 public final class CaptureQueue implements AutoCloseable {
 
@@ -48,24 +45,9 @@ public final class CaptureQueue implements AutoCloseable {
     private final AtomicLong dropped = new AtomicLong();
 
     /**
-     * Batches being written now.
-     */
-    private final AtomicInteger writing = new AtomicInteger();
-
-    /**
      * Captures per batch.
      */
     private final int batchSize;
-
-    /**
-     * Writes one batch; runs on a worker.
-     */
-    private final Consumer<List<Capture>> writer;
-
-    /**
-     * The plugin logger.
-     */
-    private final Logger logger;
 
     /**
      * Cuts batches.
@@ -75,7 +57,7 @@ public final class CaptureQueue implements AutoCloseable {
     /**
      * Writes batches.
      */
-    private final ExecutorService workers;
+    private final BatchWorkers workers;
 
     /**
      * Builds and starts the queue.
@@ -91,10 +73,8 @@ public final class CaptureQueue implements AutoCloseable {
                         Consumer<List<Capture>> writer, Logger logger) {
         this.queue = new ArrayBlockingQueue<>(capacity);
         this.batchSize = batchSize;
-        this.writer = writer;
-        this.logger = logger;
-        this.flusher = Executors.newSingleThreadScheduledExecutor(threads("MCLog-flush"));
-        this.workers = Executors.newFixedThreadPool(workers, threads("MCLog-writer"));
+        this.flusher = Executors.newSingleThreadScheduledExecutor(DaemonThreads.named("MCLog-flush"));
+        this.workers = new BatchWorkers(workers, writer, logger);
         this.flusher.scheduleWithFixedDelay(this::flushAll, flushSeconds, flushSeconds, TimeUnit.SECONDS);
     }
 
@@ -148,26 +128,7 @@ public final class CaptureQueue implements AutoCloseable {
     private boolean submit() {
         List<Capture> batch = new ArrayList<>(this.batchSize);
         this.queue.drainTo(batch, this.batchSize);
-        if (batch.isEmpty() || this.workers.isShutdown()) {
-            return false;
-        }
-        this.writing.incrementAndGet();
-        try {
-            this.workers.execute(() -> {
-                try {
-                    this.writer.accept(batch);
-                } catch (RuntimeException e) {
-                    this.logger.log(Level.WARNING, "MCLog could not write a batch of " + batch.size()
-                            + " capture(s).", e);
-                } finally {
-                    this.writing.decrementAndGet();
-                }
-            });
-            return true;
-        } catch (RejectedExecutionException e) {
-            this.writing.decrementAndGet();
-            return false;
-        }
+        return !batch.isEmpty() && this.workers.submit(batch);
     }
 
     /**
@@ -194,7 +155,7 @@ public final class CaptureQueue implements AutoCloseable {
      * @return The count.
      */
     public int writing() {
-        return this.writing.get();
+        return this.workers.writing();
     }
 
     /**
@@ -212,16 +173,7 @@ public final class CaptureQueue implements AutoCloseable {
         while (!this.queue.isEmpty() && submit()) {
             // Hand the rest over before the workers stop taking new batches.
         }
-        this.workers.shutdown();
-        try {
-            if (!this.workers.awaitTermination(seconds, TimeUnit.SECONDS)) {
-                this.workers.shutdownNow();
-                this.logger.warning("MCLog stopped before every capture was written.");
-            }
-        } catch (InterruptedException e) {
-            this.workers.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
+        this.workers.close(seconds);
     }
 
     /**
@@ -230,20 +182,5 @@ public final class CaptureQueue implements AutoCloseable {
     @Override
     public void close() {
         close(10);
-    }
-
-    /**
-     * Names the threads, as daemons so they never hold the server open.
-     *
-     * @param prefix The name prefix.
-     * @return The factory.
-     */
-    private static ThreadFactory threads(String prefix) {
-        AtomicInteger count = new AtomicInteger();
-        return runnable -> {
-            Thread thread = new Thread(runnable, prefix + "-" + count.incrementAndGet());
-            thread.setDaemon(true);
-            return thread;
-        };
     }
 }
