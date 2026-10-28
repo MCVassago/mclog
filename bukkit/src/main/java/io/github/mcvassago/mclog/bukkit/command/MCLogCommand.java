@@ -14,14 +14,20 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
  * {@code /mclog <help|status|search|recent|reload>}.
+ *
+ * <p>Every subcommand checks its own node before it runs, and the help menu
+ * and tab completion show only the subcommands the sender holds the node
+ * for.</p>
  *
  * <p>Searches and reads run on MCLog's database threads; every reply goes
  * back through the sender's executor, so nothing blocks a server thread and
@@ -31,9 +37,9 @@ import java.util.function.Supplier;
 public final class MCLogCommand implements TabExecutor {
 
     /**
-     * The subcommands, in help order.
+     * The subcommands, in help order, with the node each one checks.
      */
-    private static final List<String> SUBCOMMANDS = List.of("help", "status", "search", "recent", "reload");
+    private static final Map<String, String> SUBCOMMANDS = subcommands();
 
     /**
      * The most results a search or read shows.
@@ -59,6 +65,21 @@ public final class MCLogCommand implements TabExecutor {
      * Rereads {@code config.yml}; true when the new settings are in use.
      */
     private final BooleanSupplier reload;
+
+    /**
+     * Pairs each subcommand with its node, in help order.
+     *
+     * @return The subcommands.
+     */
+    private static Map<String, String> subcommands() {
+        Map<String, String> subcommands = new LinkedHashMap<>();
+        subcommands.put("help", Permissions.HELP);
+        subcommands.put("status", Permissions.STATUS);
+        subcommands.put("search", Permissions.SEARCH);
+        subcommands.put("recent", Permissions.SEARCH);
+        subcommands.put("reload", Permissions.RELOAD);
+        return subcommands;
+    }
 
     /**
      * Builds the command.
@@ -101,12 +122,19 @@ public final class MCLogCommand implements TabExecutor {
             return;
         }
         sender.sendMessage(ChatColor.GOLD + "MCLog commands:");
-        sender.sendMessage(ChatColor.YELLOW + "/" + label + " status" + ChatColor.GRAY + " - queue, mode and counts");
-        sender.sendMessage(ChatColor.YELLOW + "/" + label + " search <query>" + ChatColor.GRAY
-                + " - search the log by meaning");
-        sender.sendMessage(ChatColor.YELLOW + "/" + label + " recent [count]" + ChatColor.GRAY
-                + " - the newest entries");
-        sender.sendMessage(ChatColor.YELLOW + "/" + label + " reload" + ChatColor.GRAY + " - reread config.yml");
+        if (sender.hasPermission(Permissions.STATUS)) {
+            sender.sendMessage(ChatColor.YELLOW + "/" + label + " status" + ChatColor.GRAY
+                    + " - queue, mode and counts");
+        }
+        if (sender.hasPermission(Permissions.SEARCH)) {
+            sender.sendMessage(ChatColor.YELLOW + "/" + label + " search <query>" + ChatColor.GRAY
+                    + " - search the log by meaning");
+            sender.sendMessage(ChatColor.YELLOW + "/" + label + " recent [count]" + ChatColor.GRAY
+                    + " - the newest entries");
+        }
+        if (sender.hasPermission(Permissions.RELOAD)) {
+            sender.sendMessage(ChatColor.YELLOW + "/" + label + " reload" + ChatColor.GRAY + " - reread config.yml");
+        }
     }
 
     /**
@@ -287,6 +315,10 @@ public final class MCLogCommand implements TabExecutor {
             return List.of();
         }
         String prefix = args[0].toLowerCase(Locale.ROOT);
-        return SUBCOMMANDS.stream().filter(sub -> sub.startsWith(prefix)).toList();
+        // Only the subcommands the sender holds the node for are offered.
+        return SUBCOMMANDS.entrySet().stream()
+                .filter(sub -> sub.getKey().startsWith(prefix) && sender.hasPermission(sub.getValue()))
+                .map(Map.Entry::getKey)
+                .toList();
     }
 }

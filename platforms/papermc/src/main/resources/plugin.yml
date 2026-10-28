@@ -19,6 +19,7 @@ commands:
   mclog:
     description: Search the activity log and see MCLog's state.
     usage: /mclog <help|status|search|recent|reload>
+    permission: mcvassago.mclog.use
 
 # Every node defaults to op: the log records what every player did.
 permissions:
@@ -26,19 +27,33 @@ permissions:
     description: Every MCLog permission.
     default: op
     children:
+      mcvassago.mclog.use: true
       mcvassago.mclog.help: true
       mcvassago.mclog.status: true
       mcvassago.mclog.search: true
       mcvassago.mclog.reload: true
+  # The command's own node. Every subcommand node below grants it, so a server
+  # that grants only one subcommand node keeps that subcommand working.
+  mcvassago.mclog.use:
+    description: Run the /mclog command; each subcommand also needs its own node.
+    default: op
   mcvassago.mclog.help:
     description: Show the /mclog help menu.
     default: op
+    children:
+      mcvassago.mclog.use: true
   mcvassago.mclog.status:
     description: Show the capture queue and counts with /mclog status.
     default: op
+    children:
+      mcvassago.mclog.use: true
   mcvassago.mclog.search:
     description: Read the log with /mclog search and /mclog recent, and through the AI tools get_log_contents and get_recent_logs.
     default: op
+    children:
+      mcvassago.mclog.use: true
   mcvassago.mclog.reload:
     description: Reread config.yml with /mclog reload.
     default: op
+    children:
+      mcvassago.mclog.use: true

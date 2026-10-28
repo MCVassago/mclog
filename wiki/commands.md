@@ -1,14 +1,21 @@
 # Commands
 
-`/mclog <help|status|search|recent|reload>`. Every node defaults to op.
+`/mclog <help|status|search|recent|reload>`. Every node defaults to op: the log records
+what every player did, so nothing in it is for players by default.
 
-| Command | Node | What it does |
-|---|---|---|
-| `/mclog help` | `mcvassago.mclog.help` | Lists the subcommands. |
-| `/mclog status` | `mcvassago.mclog.status` | Mode, backend, entry count, the embedding model, the queue (waiting, writing, dropped) and the writer's counts (agent batches, plain entries, skipped captures). |
-| `/mclog search <query>` | `mcvassago.mclog.search` | The ten entries closest in meaning to the query, with their similarity. |
-| `/mclog recent [count]` | `mcvassago.mclog.search` | The newest entries, ten by default, at most twenty. |
-| `/mclog reload` | `mcvassago.mclog.reload` | Rereads `config.yml` and restarts the capture with it. |
+The command itself is declared with `permission: mcvassago.mclog.use`. Every subcommand
+node grants `mcvassago.mclog.use` as a child, so granting one subcommand node is enough to
+run that subcommand. Each subcommand then checks its own node before it runs, and the help
+menu and tab completion list only the subcommands the sender holds the node for.
 
-`mcvassago.mclog.*` grants all four. `mcvassago.mclog.search` also lets a player use the
-log-reading [AI tools](ai-tools.md).
+| Command | Node | Default | What it does |
+|---|---|---|---|
+| `/mclog` | `mcvassago.mclog.use` | op | The command itself; with no subcommand it shows the help menu. |
+| `/mclog help` | `mcvassago.mclog.help` | op | Lists the subcommands the sender may use. |
+| `/mclog status` | `mcvassago.mclog.status` | op | Mode, backend, entry count, the embedding model, the queue (waiting, writing, dropped) and the writer's counts (agent batches, plain entries, skipped captures). |
+| `/mclog search <query>` | `mcvassago.mclog.search` | op | The ten entries closest in meaning to the query, with their similarity. |
+| `/mclog recent [count]` | `mcvassago.mclog.search` | op | The newest entries, ten by default, at most twenty. |
+| `/mclog reload` | `mcvassago.mclog.reload` | op | Rereads `config.yml` and restarts the capture with it. |
+
+`mcvassago.mclog.*` grants all five. `mcvassago.mclog.search` also lets a player use the
+log-reading [AI tools](ai-tools.md) `get_log_contents` and `get_recent_logs`.
