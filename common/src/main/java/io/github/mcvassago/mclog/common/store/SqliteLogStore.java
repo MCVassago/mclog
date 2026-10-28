@@ -109,7 +109,7 @@ public final class SqliteLogStore implements ILogStore {
                     if (!rs.next()) {
                         throw new LogException("The new log entry " + id + " could not be read back.");
                     }
-                    return entry(rs);
+                    return LogRows.entry(rs);
                 }
             }
         } catch (SQLException e) {
@@ -133,16 +133,8 @@ public final class SqliteLogStore implements ILogStore {
 
     @Override
     public synchronized List<LogEntry> recent(int limit) {
-        try (PreparedStatement statement = connection().prepareStatement(
-                "SELECT id, contents, created_at FROM logs ORDER BY id DESC LIMIT ?")) {
-            statement.setInt(1, Math.max(1, limit));
-            List<LogEntry> entries = new ArrayList<>();
-            try (ResultSet rs = statement.executeQuery()) {
-                while (rs.next()) {
-                    entries.add(entry(rs));
-                }
-            }
-            return entries;
+        try {
+            return LogRows.recent(connection(), limit);
         } catch (SQLException e) {
             throw new LogException("Could not read the log: " + e.getMessage(), e);
         }
@@ -160,10 +152,10 @@ public final class SqliteLogStore implements ILogStore {
                 while (rs.next()) {
                     double similarity = Vectors.cosine(query, Vectors.parse(rs.getString("embedding")));
                     if (best.size() < size) {
-                        best.add(new LogMatch(entry(rs), similarity));
+                        best.add(new LogMatch(LogRows.entry(rs), similarity));
                     } else if (similarity > best.peek().similarity()) {
                         best.poll();
-                        best.add(new LogMatch(entry(rs), similarity));
+                        best.add(new LogMatch(LogRows.entry(rs), similarity));
                     }
                 }
             }
@@ -177,9 +169,8 @@ public final class SqliteLogStore implements ILogStore {
 
     @Override
     public synchronized long count() {
-        try (Statement statement = connection().createStatement();
-             ResultSet rs = statement.executeQuery("SELECT COUNT(*) FROM logs")) {
-            return rs.next() ? rs.getLong(1) : 0;
+        try {
+            return LogRows.count(connection());
         } catch (SQLException e) {
             throw new LogException("Could not count the log: " + e.getMessage(), e);
         }
@@ -208,16 +199,5 @@ public final class SqliteLogStore implements ILogStore {
             throw new LogException("The SQLite log is not open.");
         }
         return this.connection;
-    }
-
-    /**
-     * Reads the entry on the current row.
-     *
-     * @param rs The result set.
-     * @return The entry.
-     * @throws SQLException When a column cannot be read.
-     */
-    private static LogEntry entry(ResultSet rs) throws SQLException {
-        return new LogEntry(rs.getLong("id"), rs.getString("contents"), Timestamps.read(rs, "created_at"));
     }
 }
