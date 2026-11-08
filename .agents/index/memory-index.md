@@ -16,3 +16,4 @@ description: Index of memory — task records an agent reads to continue work in
 | [`../memory/tasks/capture-srp.md`](../memory/tasks/capture-srp.md) | Record of splitting the event and packet capture into single-responsibility classes, through release 0.2.0. |
 | [`../memory/tasks/central-store.md`](../memory/tasks/central-store.md) | Record of the `database.type: central` log store on the central server, through release 0.3.0. |
 | [`../memory/tasks/plugin-refactor.md`](../memory/tasks/plugin-refactor.md) | Record of the `/mclog` permission audit and the single-responsibility split, through release 0.4.0. |
+| [`../memory/tasks/gradle-plugin-adoption.md`](../memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 0.4.1. |
