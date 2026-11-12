@@ -54,3 +54,11 @@ again when a tool runs; this plugin names the node of each of its tools.
 ### Task 1 — plan/tool-permissions
 
 Record opened. Nothing built yet.
+
+### Task 2 — feat/tool-permissions
+
+* `PluginTool#getPermission()` defaults to `mcvassago.mclog.tool.<tool_name>`; the MCAgents adapter
+  answers `getPermission` with it.
+* `get_log_contents` and `get_recent_logs` return `mcvassago.mclog.search`, which they already required; `write_log_contents` keeps the default node, declared `default: false` because only the server may run it.
+* All four `plugin.yml` declare the nodes in the table above.
+* `wiki/ai-tools.md` documents the nodes.

@@ -28,3 +28,20 @@ do they hold the node; if not, deny.
 `get_log_contents` embeds the query with the configured `embeddings` model and searches
 the entries embedded with the same model. Players are looked up in the server's own
 player cache; MCLog never calls Mojang's API.
+
+## Permissions
+
+Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
+use, and they check the node again when the tool runs. The server caller is never
+restricted. Older MCAgents versions ignore the nodes.
+
+| Tool | Node | Default |
+|---|---|---|
+| `get_player_name` | `mcvassago.mclog.tool.get_player_name` | `true` |
+| `get_player_uuid` | `mcvassago.mclog.tool.get_player_uuid` | `true` |
+| `get_log_contents` | `mcvassago.mclog.search` | `op` |
+| `get_recent_logs` | `mcvassago.mclog.search` | `op` |
+| `write_log_contents` | `mcvassago.mclog.tool.write_log_contents` | `false` |
+
+`mcvassago.mclog.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
