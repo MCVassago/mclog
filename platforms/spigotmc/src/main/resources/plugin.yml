@@ -21,12 +21,29 @@ commands:
     usage: /mclog <help|status|search|recent|reload>
     permission: mcvassago.mclog.use
 
-# Every node defaults to op: the log records what every player did.
+# Every command and search node defaults to op: the log records what every player did.
+# Only the two player lookup tool nodes default to true.
 permissions:
+  mcvassago.mclog.tool.*:
+    description: Every MCLog AI tool every player may use. MCAgents only offers a player the tools they are OP for or hold the node of.
+    default: true
+    children:
+      mcvassago.mclog.tool.get_player_name: true
+      mcvassago.mclog.tool.get_player_uuid: true
+  mcvassago.mclog.tool.get_player_name:
+    description: Let the AI look up a player's name.
+    default: true
+  mcvassago.mclog.tool.get_player_uuid:
+    description: Let the AI look up a player's UUID.
+    default: true
+  mcvassago.mclog.tool.write_log_contents:
+    description: Offer write_log_contents, which only MCLog's own background agent (the server) can run, to a player. Nobody needs it.
+    default: false
   mcvassago.mclog.*:
     description: Every MCLog permission.
     default: op
     children:
+      mcvassago.mclog.tool.*: true
       mcvassago.mclog.use: true
       mcvassago.mclog.help: true
       mcvassago.mclog.status: true

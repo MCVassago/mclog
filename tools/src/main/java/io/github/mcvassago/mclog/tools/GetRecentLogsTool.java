@@ -62,6 +62,17 @@ final class GetRecentLogsTool implements PluginTool {
         return List.of(LogTools.CATEGORY_ID);
     }
 
+    /**
+     * Gates the tool on the node its own action already requires, so a player
+     * without it is never offered the tool.
+     *
+     * @return the node.
+     */
+    @Override
+    public String getPermission() {
+        return LogTools.SEARCH_PERMISSION;
+    }
+
     @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return ToolAccess.operatorOr(this.port, caller, LogTools.SEARCH_PERMISSION, () -> {
