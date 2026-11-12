@@ -5,9 +5,9 @@ description: Task record for giving every MCLog AI tool a permission node that M
 
 # Tool permissions
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 0.4.1.*
+*Opened on project version 0.4.1; closed on 0.5.0.*
 
 ## Goal
 
@@ -45,9 +45,9 @@ again when a tool runs; this plugin names the node of each of its tools.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/tool-permissions` | |
-| 2 | Name a permission node for every tool | `feat/tool-permissions` | |
-| 3 | Release 0.5.0 | `release/0.5.0` | |
+| 1 | Record the plan | `plan/tool-permissions` | #22 |
+| 2 | Name a permission node for every tool | `feat/tool-permissions` | #23 |
+| 3 | Release 0.5.0 | `release/0.5.0` | #24 |
 
 ## Progress
 
@@ -62,3 +62,7 @@ Record opened. Nothing built yet.
 * `get_log_contents` and `get_recent_logs` return `mcvassago.mclog.search`, which they already required; `write_log_contents` keeps the default node, declared `default: false` because only the server may run it.
 * All four `plugin.yml` declare the nodes in the table above.
 * `wiki/ai-tools.md` documents the nodes.
+
+### Task 3 — release/0.5.0
+
+`project-version` 0.5.0, `wiki/logs/0/5/0/CHANGELOG.md`, record closed.
