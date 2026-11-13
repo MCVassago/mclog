@@ -4,8 +4,10 @@
 # background, and MCAgents' agent writes them into the log database as
 # readable entries, each embedded so it can be searched by meaning.
 
-# Set to false to keep the plugin installed but switched off.
-enable: true
+# Off until you turn it on. Set up database (and central_server for the
+# central store) below first, then set this to true and restart. While false
+# the plugin stays installed but captures nothing.
+enable: false
 
 # Log capture mode
 # all - Capture and use agent to write all events to DB
