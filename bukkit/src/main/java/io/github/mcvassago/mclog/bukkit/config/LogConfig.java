@@ -101,7 +101,7 @@ public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, Strin
                 .filter(command -> !command.isEmpty())
                 .collect(Collectors.toUnmodifiableSet());
         return new LogConfig(
-                config.getBoolean("enable", true),
+                config.getBoolean("enable", false),
                 Mode.parse(config.getString("mode", "all")),
                 AgentsSettings.read(config),
                 config.getString("database.type", "sqlite").strip().toLowerCase(Locale.ROOT),

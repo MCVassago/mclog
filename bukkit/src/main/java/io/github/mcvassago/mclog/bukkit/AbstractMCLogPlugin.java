@@ -57,7 +57,7 @@ public abstract class AbstractMCLogPlugin extends JavaPlugin {
     public void onEnable() {
         Logger logger = getLogger();
         saveDefaultConfig();
-        if (!getConfig().getBoolean("enable", true)) {
+        if (!getConfig().getBoolean("enable", false)) {
             logger.warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCLog...");
             getServer().getPluginManager().disablePlugin(this);
             return;
