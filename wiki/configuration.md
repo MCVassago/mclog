@@ -7,7 +7,7 @@ writes what it holds, closes, and a new one starts with the new settings.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `enable` | `true` | `false` keeps the plugin installed but switched off. |
+| `enable` | `false` | Off until you set it to `true`: set up `database` (and `central_server` for the central store) first. While `false` the plugin stays installed but captures nothing. |
 | `mode` | `all` | `all`: the agent writes every capture into the log. `filter`: the agent judges each batch and writes only what is important. |
 
 In mode `all`, anything the agent leaves out, and every capture while the agent cannot

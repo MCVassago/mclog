@@ -45,3 +45,11 @@ chose. Every MCPlugins plugin follows the same rule.
 ### Task 1 — plan/disabled-default
 
 Record opened. Nothing built yet.
+
+### Task 2 — fix/disabled-default
+
+* All four platform `config.yml` ship `enable: false`, with a comment to set up `database`
+  first.
+* `AbstractMCLogPlugin#onEnable` and `LogConfig#read` read a missing `enable` key as
+  `false`.
+* `wiki/configuration.md` shows `false` as the default.
