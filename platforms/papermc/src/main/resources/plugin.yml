@@ -9,6 +9,10 @@ description: Asynchronous background logging for SpigotMC, PaperMC and FoliaMC, 
 # are registered with it, so MCAgents must be installed and loads first.
 depend: [MCAgents]
 
+# MCMultiverse and MCRealm are optional: listed so that, when installed, they
+# enable first, the load order every MCPlugins plugin declares.
+softdepend: [MCMultiverse, MCRealm]
+
 # Database drivers the server does not ship, downloaded by the server at
 # startup instead of being shaded. SQLite is bundled with every server.
 libraries:
