@@ -1,6 +1,6 @@
 ---
-name: root-index
-description: Router for this repository's agent set — lists every index and nothing else.
+name: Root Index
+description: Router for the MCLog agent set, listing every index and nothing else.
 ---
 
 # Root Index
@@ -8,9 +8,9 @@ description: Router for this repository's agent set — lists every index and no
 **Scope:** `.agents/`
 **Parent:** [`AGENTS.md`](../../AGENTS.md)
 
-## Child Indexes
-
 | Index | Scope | Load when |
 |---|---|---|
+| [`agent-wiki-index.md`](agent-wiki-index.md) | `.agents/wiki/` | You need orientation, modules or commands. |
+| [`rules-index.md`](rules-index.md) | `.agents/rules/` | You change code and need a rule specific to MCLog. |
 | [`memory-index.md`](memory-index.md) | `.agents/memory/` | Every session, to continue recorded work. |
 | [`project-wiki-index.md`](project-wiki-index.md) | `wiki/` | Writing or checking human documentation. |
