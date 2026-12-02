@@ -1,6 +1,6 @@
 ---
-name: mclog-bootstrap
-description: Task record for the initial MCLog build — the agreed plan and one entry per task, through the first release.
+name: MCLog Bootstrap
+description: Task record for the initial MCLog build, the agreed plan and one entry per task, through the first release.
 ---
 
 # MCLog bootstrap
