@@ -1,5 +1,5 @@
 ---
-name: plugin-refactor
+name: Plugin Refactor
 description: Task record for tightening the /mclog permissions and splitting the largest classes into single-responsibility files, with identical behaviour, through release 0.4.0.
 ---
 

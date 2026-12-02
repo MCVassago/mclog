@@ -1,5 +1,5 @@
 ---
-name: capture-srp
+name: Capture Single Responsibility Split
 description: Task record for splitting EventCapture and PacketCapture into single-responsibility classes, with identical behaviour, through release 0.2.0.
 ---
 
