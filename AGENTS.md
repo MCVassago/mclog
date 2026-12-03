@@ -28,6 +28,7 @@ vector embedding, and exposes the log to MCAgents as AI tools for semantic searc
 ## Navigation
 
 * [Root index](.agents/index/root-index.md) routes to every index.
+* [Skills index](.agents/index/skills-index.md) lists step-by-step tasks, such as adding an AI tool.
 * [Memory index](.agents/index/memory-index.md) lists task records; read it each session.
 
 Branching, commits, pull requests and the plan workflow follow the owner's shared
