@@ -12,5 +12,6 @@ description: Router for the MCLog agent set, listing every index and nothing els
 |---|---|---|
 | [`agent-wiki-index.md`](agent-wiki-index.md) | `.agents/wiki/` | You need orientation, modules or commands. |
 | [`rules-index.md`](rules-index.md) | `.agents/rules/` | You change code and need a rule specific to MCLog. |
+| [`skills-index.md`](skills-index.md) | `.agents/skills/` | You add a tool, subcommand, event capture or log store. |
 | [`memory-index.md`](memory-index.md) | `.agents/memory/` | Every session, to continue recorded work. |
 | [`project-wiki-index.md`](project-wiki-index.md) | `wiki/` | Writing or checking human documentation. |
