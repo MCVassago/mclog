@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/config
 related:
-  - "[[add-config-key]]"
+  - "[[add-subcommand]]"
   - "[[0005-disabled-by-default]]"
 source-paths:
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/config/
@@ -30,6 +30,6 @@ Operator-facing keys, defaults and meaning are in `wiki/configuration.md`. This 
 - Every shipped `config.yml` has `enable: false`, and a missing `enable` key is read as `false`: [[0005-disabled-by-default]]. ^enable-rule
 - While `enable` is `false` the plugin logs one warning and disables itself: no capture, database or command.
 - `mode` is `all` or `filter`: see [[capture-pipeline]].
-- A new key goes into `LogConfig.read` and into all four `config.yml` files in the same change: [[add-config-key]].
+- A new key goes into `LogConfig.read` and into all four `config.yml` files in the same change.
 - `/mclog reload` closes the running capture after it writes what it holds and starts a new one with the new settings.
 - `agents.token` and `central_server.token` are never logged.
