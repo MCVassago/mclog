@@ -1,0 +1,37 @@
+---
+name: Project Status
+description: Current state of the MCLog repository, including implemented capabilities, build and test health, and versions, as last verified.
+tags:
+  - agents/state
+updated: 2026-12-05
+---
+
+# Project Status
+
+> [!abstract] Snapshot
+> MCLog 0.5.2 is released on master. All capabilities below are implemented. The repository has no git tags in this clone.
+
+## Implemented Capabilities
+
+- Event and packet capture into a bounded queue: complete, see [[capture-pipeline]]
+- Agent-written, embedded log entries on `sqlite`, `postgresql` and `central`: complete, see [[log-stores]]
+- Four MCAgents AI tools with permission nodes: complete, see [[mcagents-tools]]
+- `/mclog` commands `help`, `status`, `search`, `recent`, `reload`: complete, see [[permission-nodes]]
+- Disabled by default: complete, see [[0005-disabled-by-default]]
+
+## Build and Test Health
+
+| Check | Command | Last Result | Verified |
+|-------|---------|-------------|----------|
+| Build and tests | `./gradlew build` | not run | 2026-12-05 |
+| Universal jar | `./gradlew :platforms:engine:shadowJar` | not run | 2026-12-05 |
+
+## Versions and Environment
+
+- `project-version=0.5.2` in `gradle.properties`.
+- Convention plugin `io.github.mcengine.build-logic` 0.1.0, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
+- Drivers via `plugin.yml` `libraries`: HikariCP 7.0.2 and PostgreSQL 42.7.8.
+
+## Last Change
+
+- [[2026-12-05-update-agent-docs|Update Agent Docs]]

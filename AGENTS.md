@@ -1,35 +1,82 @@
 ---
 name: Agent Entry File
-description: Summary of the MCLog repository and navigation to its detailed agent files.
+description: Entry point for AI agents working in the MCLog repository. Summarizes the repository and links to detailed docs, skills, current state, and history.
+tags:
+  - agents/entry
+updated: 2026-12-05
 ---
 
-# AGENTS.md
+# Agent Entry File
 
-MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar. It
-captures server events, commands and packets in the background, has an MCAgents agent
-format (and in `filter` mode, judge) each capture, writes it to a log database with a
-vector embedding, and exposes the log to MCAgents as AI tools for semantic search.
+> [!info] Audience
+> This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-## Modules
+MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal jar. It captures server events, commands and packets in the background, has an MCAgents agent format (and in `filter` mode, judge) each capture, writes it to a log database with a vector embedding, and exposes the log to MCAgents as AI tools for semantic search.
 
-`api` and `common` (pure Java contracts and services), `tools` (MCAgents AI tools),
-`bukkit` (shared plugin code), and `platforms:{spigotmc,papermc,foliamc,engine}`, where
-`engine` shades everything into the released jar. Details:
-[repository map](.agents/wiki/context/repository-map.md).
+## Tech Stack
 
-## Key boundaries
+- Java 25 toolchain, Gradle multi-project build with the `io.github.mcengine.build-logic` plugin ([Gradle Build](.agents/gradle/gradle-build.md))
+- Bukkit API (`api-version: '1.20'`) on Spigot, Paper and Folia, Netty for packet capture
+- SQLite, PostgreSQL with pgvector, or a central server as the log store; OpenRouter embeddings
 
-* No server or MCAgents type in `api`, `common` or `tools`; MCAgents is bound by reflection.
-  See [module boundaries](.agents/rules/module-boundaries.md).
-* Log entries name every player, and model names follow one format.
-  See [log entry rules](.agents/rules/log-entries.md).
-* Every command and non-public tool has a node. See [permission nodes](.agents/rules/permissions.md).
+## Repository Map
 
-## Navigation
+| Path | Purpose |
+|------|---------|
+| `api/` | Model records and the `ILogStore` and `IEmbeddingClient` contracts |
+| `common/` | `LogService`, stores, central client, embedding client, vectors |
+| `tools/` | MCAgents AI tools |
+| `bukkit/` | Plugin base, capture, `/mclog` commands, config, MCAgents bridge |
+| `platforms/` | `spigotmc`, `papermc`, `foliamc` entry points and `engine`, the universal jar |
+| `wiki/` | Human docs and changelogs (`wiki/logs/`) |
+| `.github/workflows/` | `publish.yml` and `release.yml` |
 
-* [Root index](.agents/index/root-index.md) routes to every index.
-* [Skills index](.agents/index/skills-index.md) lists step-by-step tasks, such as adding an AI tool.
-* [Memory index](.agents/index/memory-index.md) lists task records; read it each session.
+## Key Boundaries
 
-Branching, commits, pull requests and the plan workflow follow the owner's shared
-conventions and are not restated in this repository.
+- No server or MCAgents type in `api`, `common` or `tools`; MCAgents is bound by reflection: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- Log entries name every player and model names follow one format: [Log Entry Rules](.agents/storage/log-entry-rules.md).
+- Every command and non-public tool has a permission node: [Permission Nodes](.agents/commands/permission-nodes.md).
+- The plugin ships with `enable: false`: [Plugin Config](.agents/config/plugin-config.md).
+
+## External Integrations
+
+- MCAgents (hard dependency) hosts the agent and the tools: [MCAgents AI Tools](.agents/tools/mcagents-tools.md).
+- MCMultiverse and MCRealm are `softdepend` for load order: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- The `central` store calls the central server routes under `/api/mclog`: [Log Stores](.agents/storage/log-stores.md).
+- Builds and releases call `MCEngine/actions` workflows: [Release Workflows](.agents/ci/release-workflows.md).
+
+## Documentation
+
+- [Module Layout](.agents/architecture/module-layout.md): modules, packages, resources
+- [Module Boundaries](.agents/architecture/module-boundaries.md): allowed dependencies
+- [Capture Pipeline](.agents/capture/capture-pipeline.md): events, packets, queue, batches
+- [Log Stores](.agents/storage/log-stores.md): backends and embeddings
+- [Log Entry Rules](.agents/storage/log-entry-rules.md): entry and model name rules
+- [MCAgents AI Tools](.agents/tools/mcagents-tools.md): tools and guards
+- [Permission Nodes](.agents/commands/permission-nodes.md): command and tool nodes
+- [Plugin Config](.agents/config/plugin-config.md): `config.yml` rules
+- [Gradle Build](.agents/gradle/gradle-build.md): build and versioning
+- [Release Workflows](.agents/ci/release-workflows.md): Publish and Release
+
+## Skills
+
+- [Build the Plugin](.agents/skills/gradle/build-the-plugin.md): build and test
+- [Add an Event Capture](.agents/skills/capture/add-event-capture.md): capture a new event
+- [Add a Subcommand](.agents/skills/commands/add-subcommand.md): new `/mclog` subcommand
+- [Add a Log Store](.agents/skills/storage/add-log-store.md): new `database.type`
+- [Add an AI Tool](.agents/skills/tools/add-ai-tool.md): new MCAgents tool
+- [Release a Version](.agents/skills/release/release-a-version.md): release branch and workflows
+- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+
+## State and History
+
+- [Project Status](.agents/state/project-status.md): current state of the repository
+- [Open Work](.agents/state/open-work.md): in-progress and planned work
+- [Known Issues](.agents/state/known-issues.md): known bugs and limitations
+- [History Index](.agents/history/history-index.md): chronological record of changes
+- [Decisions Index](.agents/decisions/decisions-index.md): significant technical decisions
+
+## Working Rules
+
+- Before starting a task, read Project Status and Open Work.
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).

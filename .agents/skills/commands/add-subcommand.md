@@ -1,11 +1,22 @@
 ---
 name: Add a Subcommand
-description: Steps for adding a /mclog subcommand with its own permission node.
+description: Adds a /mclog subcommand with its own permission node. Use when the command needs a new action.
+tags:
+  - agents/skill
+  - area/commands
+related:
+  - "[[permission-nodes]]"
+  - "[[plugin-config]]"
+updated: 2026-12-05
 ---
 
 # Add a Subcommand
 
-Rule this task must keep: [Permission Nodes](../../rules/permissions.md).
+Outcome: A registered `/mclog` subcommand with a declared node.
+
+## When to Use
+
+- A new `/mclog {name}` action is needed.
 
 ## Steps
 
@@ -26,3 +37,12 @@ Rule this task must keep: [Permission Nodes](../../rules/permissions.md).
    add the node to the `mcvassago.mclog.*` children. Update the `MCLogCommand` class
    comment that lists the subcommands.
 6. **Docs.** Add a row to the table in `wiki/commands.md` and update the usage line there.
+
+## Verification
+
+- `./gradlew build` passes ([[build-the-plugin]]) and the node appears in all four `plugin.yml` files.
+
+## Related
+
+- [[permission-nodes]]
+- [[plugin-config]]
