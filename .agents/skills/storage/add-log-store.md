@@ -1,13 +1,23 @@
 ---
 name: Add a Log Store
-description: Steps for adding a database.type backend behind the ILogStore contract.
+description: Adds a database.type backend behind the ILogStore contract. Use when a new storage backend is required.
+tags:
+  - agents/skill
+  - area/storage
+related:
+  - "[[log-stores]]"
+  - "[[module-boundaries]]"
+  - "[[log-entry-rules]]"
+updated: 2026-12-05
 ---
 
 # Add a Log Store
 
-Rules this task must keep: [Module Boundaries](../../rules/module-boundaries.md) (drivers
-come from `plugin.yml` `libraries`) and [Log Entry Rules](../../rules/log-entries.md)
-(the stored `model_name` format).
+Outcome: A new `database.type` value backed by an `ILogStore` implementation.
+
+## When to Use
+
+- A new storage backend must be selectable with `database.type`.
 
 ## Steps
 
@@ -29,4 +39,14 @@ come from `plugin.yml` `libraries`) and [Log Entry Rules](../../rules/log-entrie
 6. **Test.** Add a test under `common/src/test/java/io/github/mcvassago/mclog/common/`,
    mirroring `SqliteLogStoreTest` or `central/CentralLogStoreTest`.
 7. **Docs.** Update the `database` section of `wiki/configuration.md`, and the
-   `database.type` list in [Log Entry Rules](../../rules/log-entries.md).
+   `database.type` list in [[log-stores]].
+
+## Verification
+
+- `./gradlew build` passes ([[build-the-plugin]]) with the new store test.
+
+## Related
+
+- [[log-stores]]
+- [[module-boundaries]]
+- [[log-entry-rules]]

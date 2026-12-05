@@ -27,4 +27,4 @@ Both workflows are thin callers of the shared `MCEngine/actions` workflows at `m
 ## Rules and Invariants
 
 - A release happens only through a `release/{version}` pull request whose `{version}` equals `project-version`: [[release-a-version]].
-- Publish and Release use `secrets: inherit`; Release also needs `packages: read`.
+- `publish.yml` passes `secrets: inherit` and needs `contents: write` and `packages: write`; `release.yml` needs `contents: write`, `actions: write` and `packages: read`.

@@ -1,12 +1,22 @@
 ---
 name: Add an Event Capture
-description: Steps for capturing a new Bukkit event into the MCLog capture queue.
+description: Captures a new Bukkit event into the MCLog capture queue. Use when another server event must appear in the log.
+tags:
+  - agents/skill
+  - area/capture
+related:
+  - "[[capture-pipeline]]"
+  - "[[log-entry-rules]]"
+updated: 2026-12-05
 ---
 
 # Add an Event Capture
 
-Rule this task must keep: [Log Entry Rules](../../rules/log-entries.md) (every player
-involved is named).
+Outcome: A new event listener registered in `EventListeners.create` that feeds `CaptureQueue`.
+
+## When to Use
+
+- A new Bukkit event must be logged.
 
 ## Steps
 
@@ -25,3 +35,12 @@ involved is named).
    existing `capture.events` key, so no new config key is needed.
 5. **Docs.** Add the type to the Bukkit events table in `wiki/capture.md`, and to the
    `capture.events` comment in all four `platforms/*/src/main/resources/config.yml`.
+
+## Verification
+
+- `./gradlew build` passes ([[build-the-plugin]]) and the type is listed in `wiki/capture.md`.
+
+## Related
+
+- [[capture-pipeline]]
+- [[log-entry-rules]]
