@@ -1,0 +1,55 @@
+---
+name: Capture Pipeline
+description: How MCLog captures Bukkit events and Netty packets, queues them without blocking, and has the MCAgents agent write them into the log.
+tags:
+  - agents/domain
+  - area/capture
+related:
+  - "[[log-entry-rules]]"
+  - "[[add-event-capture]]"
+  - "[[0002-agent-writes-log-through-one-tool]]"
+  - "[[0003-netty-handler-for-packet-capture]]"
+source-paths:
+  - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/capture/
+  - common/src/main/java/io/github/mcvassago/mclog/common/service/LogService.java
+updated: 2026-12-05
+---
+
+# Capture Pipeline
+
+All capture code is in `bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/capture/`. Operator-facing behaviour is in `wiki/capture.md`.
+
+## Structure
+
+| Path | Role |
+|------|------|
+| `capture/event/` | One `@EventHandler` listener class per event, registered by `EventListeners.create`: `JoinEvent`, `QuitEvent`, `KickEvent`, `ChatEvent`, `CommandEvent`, `ConsoleCommandEvent`, `DeathEvent`, `GameModeEvent`, `WorldEvent` |
+| `capture/network/` | Netty packet capture: `NetworkInjector`, `InjectOnJoin`, `EjectOnQuit`, `ChannelFinder`, `IncomingPacketHandler`, `OutgoingPacketHandler`, `PacketDescriber` |
+| `capture/CaptureQueue.java` | Bounded queue that never blocks the caller |
+| `capture/BatchWriter.java`, `BatchWorkers.java`, `BatchPrompt.java` | Cut batches, run them on a worker pool and build the agent prompt |
+| `capture/PlainEntryWriter.java` | Fallback writer for captures the agent did not cover |
+| `capture/CaptureUtils.java` | `of(player)` and `redact` helpers |
+
+## Flow
+
+A capture is offered to the queue, a flusher cuts batches by size or time, a worker prompts the agent, and the agent writes entries through `write_log_contents`.
+
+```mermaid
+graph TD
+    E[Event or packet handler] --> Q[CaptureQueue]
+    Q --> B[BatchWriter]
+    B --> W[BatchWorkers]
+    W --> A[MCAgents agent]
+    A --> T[write_log_contents]
+    T --> S[LogService and ILogStore]
+```
+
+## Rules and Invariants
+
+- Handlers call `queue.offer(source, type, text, players)` and do nothing else; `offer` never blocks. ^offer-rule
+- Event listeners run at `MONITOR` with `ignoreCancelled = true` and only read the event.
+- No capture, prompt, database call or embedding runs on a server thread: [[0002-agent-writes-log-through-one-tool]].
+- A full queue drops new captures and counts them; the count is shown by `/mclog status`.
+- The packet handler always passes the packet through; if the Netty channel cannot be found, only events are captured: [[0003-netty-handler-for-packet-capture]].
+- In mode `all` captures the agent left out are written by `PlainEntryWriter`; in mode `filter` they are dropped. Config keys: [[plugin-config]].
+- Every entry names each player as `Name (uuid)`: [[log-entry-rules]].
