@@ -1,6 +1,10 @@
 ---
-name: Plugin Refactor
+name: 2026-10-28 Plugin Refactor
 description: Task record for tightening the /mclog permissions and splitting the largest classes into single-responsibility files, with identical behaviour, through release 0.4.0.
+tags:
+  - agents/history
+  - area/commands
+date: 2026-10-28
 ---
 
 # Plugin refactor and command permissions

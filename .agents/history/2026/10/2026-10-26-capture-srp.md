@@ -1,6 +1,10 @@
 ---
-name: Capture Single Responsibility Split
+name: 2026-10-26 Capture Single Responsibility Split
 description: Task record for splitting EventCapture and PacketCapture into single-responsibility classes, with identical behaviour, through release 0.2.0.
+tags:
+  - agents/history
+  - area/capture
+date: 2026-10-26
 ---
 
 # Capture SRP refactor

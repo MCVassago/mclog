@@ -1,6 +1,10 @@
 ---
-name: Central Store
+name: 2026-10-27 Central Store
 description: Task record for the database.type central log store, MCLog's entries, embeddings and vector search on the central server through the shared central_server block, through release 0.3.0.
+tags:
+  - agents/history
+  - area/storage
+date: 2026-10-27
 ---
 
 # Central log store

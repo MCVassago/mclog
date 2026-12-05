@@ -1,6 +1,10 @@
 ---
-name: MCLog Bootstrap
+name: 2026-10-26 MCLog Bootstrap
 description: Task record for the initial MCLog build, the agreed plan and one entry per task, through the first release.
+tags:
+  - agents/history
+  - area/project
+date: 2026-10-26
 ---
 
 # MCLog bootstrap

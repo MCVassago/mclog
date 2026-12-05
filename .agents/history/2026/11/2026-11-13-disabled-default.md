@@ -1,6 +1,10 @@
 ---
-name: Disabled Default
+name: 2026-11-13 Disabled Default
 description: Task record for shipping MCLog switched off (enable false) by default, so a server owner configures the log database before it first runs, through release 0.5.1.
+tags:
+  - agents/history
+  - area/config
+date: 2026-11-13
 ---
 
 # Disabled by default
