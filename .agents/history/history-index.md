@@ -1,0 +1,21 @@
+---
+name: History Index
+description: Reverse-chronological index of all change records for this repository.
+tags:
+  - agents/history
+updated: 2026-12-05
+---
+
+# History Index
+
+## 2026
+
+- 2026-12-05: [[2026-12-05-update-agent-docs|Update Agent Docs]]
+- 2026-11-14: [[2026-11-14-softdepend-universe|Soft Depend on MCMultiverse and MCRealm]]
+- 2026-11-13: [[2026-11-13-disabled-default|Disabled Default]]
+- 2026-11-12: [[2026-11-12-tool-permissions|Tool Permissions]]
+- 2026-11-08: [[2026-11-08-gradle-plugin-adoption|Gradle Plugin Adoption]]
+- 2026-10-28: [[2026-10-28-plugin-refactor|Plugin Refactor]]
+- 2026-10-27: [[2026-10-27-central-store|Central Store]]
+- 2026-10-26: [[2026-10-26-mclog-bootstrap|MCLog Bootstrap]]
+- 2026-10-26: [[2026-10-26-capture-srp|Capture Single Responsibility Split]]
