@@ -1,13 +1,10 @@
 ---
-name: Add a Subcommand
+name: add-subcommand
 description: Adds a /mclog subcommand with its own permission node. Use when the command needs a new action.
-tags:
-  - agents/skill
-  - area/commands
-related:
-  - "[[permission-nodes]]"
-  - "[[plugin-config]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/commands
+  related: "permission-nodes plugin-config"
+  updated: "2026-12-14"
 ---
 
 # Add a Subcommand
@@ -40,7 +37,7 @@ Outcome: A registered `/mclog` subcommand with a declared node.
 
 ## Verification
 
-- `./gradlew build` passes ([[build-the-plugin]]) and the node appears in all four `plugin.yml` files.
+- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) and the node appears in all four `plugin.yml` files.
 
 ## Related
 

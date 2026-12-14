@@ -1,13 +1,10 @@
 ---
-name: Add an Event Capture
+name: add-event-capture
 description: Captures a new Bukkit event into the MCLog capture queue. Use when another server event must appear in the log.
-tags:
-  - agents/skill
-  - area/capture
-related:
-  - "[[capture-pipeline]]"
-  - "[[log-entry-rules]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/capture
+  related: "capture-pipeline log-entry-rules"
+  updated: "2026-12-14"
 ---
 
 # Add an Event Capture
@@ -38,7 +35,7 @@ Outcome: A new event listener registered in `EventListeners.create` that feeds `
 
 ## Verification
 
-- `./gradlew build` passes ([[build-the-plugin]]) and the type is listed in `wiki/capture.md`.
+- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) and the type is listed in `wiki/capture.md`.
 
 ## Related
 

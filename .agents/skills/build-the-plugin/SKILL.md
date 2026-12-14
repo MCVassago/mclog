@@ -1,12 +1,10 @@
 ---
-name: Build the Plugin
+name: build-the-plugin
 description: Builds and tests every MCLog module and produces the universal jar. Use before every commit that changes code or resources.
-tags:
-  - agents/skill
-  - area/build
-related:
-  - "[[gradle-build]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/build
+  related: "gradle-build"
+  updated: "2026-12-14"
 ---
 
 # Build the Plugin

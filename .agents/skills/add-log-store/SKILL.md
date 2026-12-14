@@ -1,14 +1,10 @@
 ---
-name: Add a Log Store
+name: add-log-store
 description: Adds a database.type backend behind the ILogStore contract. Use when a new storage backend is required.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[log-stores]]"
-  - "[[module-boundaries]]"
-  - "[[log-entry-rules]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/storage
+  related: "log-stores module-boundaries log-entry-rules"
+  updated: "2026-12-14"
 ---
 
 # Add a Log Store
@@ -43,7 +39,7 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
 
 ## Verification
 
-- `./gradlew build` passes ([[build-the-plugin]]) with the new store test.
+- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) with the new store test.
 
 ## Related
 

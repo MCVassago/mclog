@@ -1,13 +1,10 @@
 ---
-name: Release a Version
+name: release-a-version
 description: Ships a new MCLog version through a release branch, the changelog and the Publish and Release workflows. Use when the owner asks for a release.
-tags:
-  - agents/skill
-  - area/ci
-related:
-  - "[[release-workflows]]"
-  - "[[gradle-build]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/ci
+  related: "release-workflows gradle-build"
+  updated: "2026-12-14"
 ---
 
 # Release a Version
@@ -23,7 +20,7 @@ Outcome: `v{version}` is tagged, the library modules are published and `MCLog-{v
 1. Branch from `master` as `release/{version}`.
 2. Set `project-version` in `gradle.properties` to `{version}`.
 3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, which becomes the release notes.
-4. Build: [[build-the-plugin]].
+4. Build: [Build the Plugin](../build-the-plugin/SKILL.md).
 5. Open a pull request from `release/{version}` into `master` and merge it. The merge starts Publish, then Release: [[release-workflows]].
 
 ## Verification
