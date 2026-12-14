@@ -6,7 +6,7 @@ tags:
   - area/capture
 related:
   - "[[log-entry-rules]]"
-  - "[[add-event-capture]]"
+  - "[Add an Event Capture](../skills/add-event-capture/SKILL.md)"
   - "[[0002-agent-writes-log-through-one-tool]]"
   - "[[0003-netty-handler-for-packet-capture]]"
 source-paths:

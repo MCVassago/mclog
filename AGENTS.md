@@ -60,13 +60,13 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 
 ## Skills
 
-- [Build the Plugin](.agents/skills/gradle/build-the-plugin.md): build and test
-- [Add an Event Capture](.agents/skills/capture/add-event-capture.md): capture a new event
-- [Add a Subcommand](.agents/skills/commands/add-subcommand.md): new `/mclog` subcommand
-- [Add a Log Store](.agents/skills/storage/add-log-store.md): new `database.type`
-- [Add an AI Tool](.agents/skills/tools/add-ai-tool.md): new MCAgents tool
-- [Release a Version](.agents/skills/release/release-a-version.md): release branch and workflows
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+- [Build the Plugin](.agents/skills/build-the-plugin/SKILL.md): build and test
+- [Add an Event Capture](.agents/skills/add-event-capture/SKILL.md): capture a new event
+- [Add a Subcommand](.agents/skills/add-subcommand/SKILL.md): new `/mclog` subcommand
+- [Add a Log Store](.agents/skills/add-log-store/SKILL.md): new `database.type`
+- [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
+- [Release a Version](.agents/skills/release-a-version/SKILL.md): release branch and workflows
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 
 ## State and History
 
@@ -79,4 +79,4 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).
