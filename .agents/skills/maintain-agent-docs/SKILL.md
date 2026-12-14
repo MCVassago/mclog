@@ -26,7 +26,7 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 | `commands/` | `/mclog` permission nodes |
 | `config/` | `config.yml` rules |
 | `gradle/`, `ci/` | Build and release workflows |
-| `skills/` | Procedures: `capture/`, `commands/`, `storage/`, `tools/`, `gradle/`, `release/`, `agent-docs/` |
+| `skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `state/` | `project-status.md`, `open-work.md`, `known-issues.md` |
 | `history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`, append-only |
 | `decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md` |
