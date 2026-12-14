@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/build
 related:
-  - "[[build-the-plugin]]"
+  - "[Build the Plugin](../skills/build-the-plugin/SKILL.md)"
   - "[[release-workflows]]"
 source-paths:
   - settings.gradle
@@ -26,7 +26,7 @@ updated: 2026-12-05
 
 ## Rules and Invariants
 
-- `project-version` is the single version of every module and of every `plugin.yml`. Leave it unchanged until a release: [[release-a-version]].
+- `project-version` is the single version of every module and of every `plugin.yml`. Leave it unchanged until a release: [Release a Version](../skills/release-a-version/SKILL.md).
 - `api`, `common` and `bukkit` are published; `tools` and `platforms:*` are bundled into the engine jar: [[module-layout]].
 - Database drivers are not shaded: [[module-boundaries]].
 - Release notes live in `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`.

@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/config
 related:
-  - "[[add-subcommand]]"
+  - "[Add a Subcommand](../skills/add-subcommand/SKILL.md)"
   - "[[0005-disabled-by-default]]"
 source-paths:
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/config/

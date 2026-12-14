@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/ci
 related:
-  - "[[release-a-version]]"
+  - "[Release a Version](../skills/release-a-version/SKILL.md)"
   - "[[gradle-build]]"
 source-paths:
   - .github/workflows/publish.yml
@@ -26,5 +26,5 @@ Both workflows are thin callers of the shared `MCEngine/actions` workflows at `m
 
 ## Rules and Invariants
 
-- A release happens only through a `release/{version}` pull request whose `{version}` equals `project-version`: [[release-a-version]].
+- A release happens only through a `release/{version}` pull request whose `{version}` equals `project-version`: [Release a Version](../skills/release-a-version/SKILL.md).
 - `publish.yml` passes `secrets: inherit` and needs `contents: write` and `packages: write`; `release.yml` needs `contents: write`, `actions: write` and `packages: read`.

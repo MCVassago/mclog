@@ -5,8 +5,8 @@ tags:
   - agents/domain
   - area/commands
 related:
-  - "[[add-subcommand]]"
-  - "[[add-ai-tool]]"
+  - "[Add a Subcommand](../skills/add-subcommand/SKILL.md)"
+  - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
 source-paths:
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/Permissions.java
   - platforms/engine/src/main/resources/plugin.yml
@@ -22,4 +22,4 @@ updated: 2026-12-05
 - A new node is added to all four `plugin.yml` files in the same change.
 - Command and search nodes default to op. Only `get_player_name` and `get_player_uuid` default to `true`.
 
-The node table for operators is in `wiki/commands.md` and `wiki/ai-tools.md`. Procedures: [[add-subcommand]], [[add-ai-tool]].
+The node table for operators is in `wiki/commands.md` and `wiki/ai-tools.md`. Procedures: [Add a Subcommand](../skills/add-subcommand/SKILL.md), [Add an AI Tool](../skills/add-ai-tool/SKILL.md).

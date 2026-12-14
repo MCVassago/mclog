@@ -1,14 +1,10 @@
 ---
-name: Add an AI Tool
+name: add-ai-tool
 description: Adds an MCLog tool that MCAgents offers to agents under the mclog category. Use when agents need a new log or player capability.
-tags:
-  - agents/skill
-  - area/tools
-related:
-  - "[[mcagents-tools]]"
-  - "[[permission-nodes]]"
-  - "[[module-boundaries]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/tools
+  related: "mcagents-tools permission-nodes module-boundaries"
+  updated: "2026-12-14"
 ---
 
 # Add an AI Tool
@@ -47,7 +43,7 @@ Outcome: A registered, permission-guarded `PluginTool`.
 
 ## Verification
 
-- `./gradlew build` passes ([[build-the-plugin]]) including `LogToolsTest` and `ToolPermissionTest`.
+- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) including `LogToolsTest` and `ToolPermissionTest`.
 
 ## Related
 
