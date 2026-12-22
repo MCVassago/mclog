@@ -31,3 +31,10 @@ Less code to maintain: the build comes from the convention plugin, one platform 
 - `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone. Only the engine jar was ever shipped. Their schedulers moved to `bukkit` (`BukkitPlatformSupport`) and `platforms/engine` (`FoliaPlatformSupport`).
 - `exportJar` and `ENGINE_PLUGIN_JAR_PATH` are gone; the GitHub release ships the jar.
 - `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from the removed entry points.
+
+### Task 2: refactor/single-responsibility
+
+- MCLibs replaces the tool mirror and its reflective adapter, `MCAgentsBridge`, `AgentsSettings`, `MCAgentsGlobal`, the platform schedulers and the HTTP half of `CentralHttp`: [[0007-shared-code-from-mclibs]].
+- One entry point is left, `MCLogPlugin` in `bukkit`; `platforms/engine` holds only resources.
+- The old `agents.model` key is no longer read. Tool names, permission nodes and every other setting are unchanged.
+- `BatchWriterTest` proves the agent is prompted as the server with only the write tool, and that captures are written plainly without an agent; `ToolPermissionTest` locks every tool node.

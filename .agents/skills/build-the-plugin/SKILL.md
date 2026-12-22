@@ -15,6 +15,10 @@ Outcome: every module compiles, its tests pass and the universal jar exists.
 
 - Before committing a code or resource change.
 
+## Prerequisites
+
+- `GITHUB_ACTOR` and `GITHUB_TOKEN` set: the MCLibs libraries come from the GitHub Packages of `MCEngine/plugin-libs`.
+
 ## Steps
 
 1. Compile and test every module, and build the universal jar.

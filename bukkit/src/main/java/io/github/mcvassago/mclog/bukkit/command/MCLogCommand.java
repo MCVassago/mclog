@@ -1,7 +1,7 @@
 package io.github.mcvassago.mclog.bukkit.command;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvassago.mclog.bukkit.MCLogRuntime;
-import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -43,13 +43,13 @@ public final class MCLogCommand implements TabExecutor {
      * Builds the command.
      *
      * @param plugin   The plugin.
-     * @param platform The platform's scheduling.
+     * @param scheduler The server's scheduling.
      * @param runtime  The running runtime.
      * @param reload   Rereads {@code config.yml}.
      */
-    public MCLogCommand(JavaPlugin plugin, PlatformSupport platform, Supplier<MCLogRuntime> runtime,
+    public MCLogCommand(JavaPlugin plugin, PlatformScheduler scheduler, Supplier<MCLogRuntime> runtime,
                         BooleanSupplier reload) {
-        CommandContext context = new CommandContext(plugin, platform, runtime);
+        CommandContext context = new CommandContext(plugin, scheduler, runtime);
         List<SubCommand> listed = List.of(new StatusCommand(context), new SearchCommand(context),
                 new RecentCommand(context), new ReloadCommand(reload));
         this.help = new HelpCommand(listed);

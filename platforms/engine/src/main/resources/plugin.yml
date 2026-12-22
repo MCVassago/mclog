@@ -1,14 +1,15 @@
 name: ${name}
 version: ${version}
-main: io.github.mcvassago.mclog.engine.MCLogEnginePlugin
+main: io.github.mcvassago.mclog.bukkit.MCLogPlugin
 api-version: '1.20'
 author: MCVassago
 description: Asynchronous background logging for SpigotMC, PaperMC and FoliaMC, written and searched by MCAgents
 folia-supported: true
 
-# MCLog is built on MCAgents: the agent writes every log entry and the AI tools
-# are registered with it, so MCAgents must be installed and loads first.
-depend: [MCAgents]
+# MCLibs holds the code MCEngine family plugins share. MCLog is built on MCAgents:
+# the agent writes every log entry and the AI tools are registered with it. Both
+# must be installed and load first.
+depend: [MCLibs, MCAgents]
 
 # MCMultiverse and MCRealm are optional: listed so that, when installed, they
 # enable first, the load order every MCPlugins plugin declares.

@@ -1,5 +1,8 @@
 package io.github.mcvassago.mclog.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcvassago.mclog.api.model.LogMatch;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
 
@@ -17,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
  * <p>For operators or players with {@value LogTools#SEARCH_PERMISSION}: the log
  * records what every player did, so it is not public.</p>
  */
-final class GetLogContentsTool implements PluginTool {
+final class GetLogContentsTool implements AgentTool {
 
     /**
      * The number of matches when the AI asks for none.
@@ -85,9 +88,9 @@ final class GetLogContentsTool implements PluginTool {
     @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return ToolAccess.operatorOr(this.port, caller, LogTools.SEARCH_PERMISSION, () -> {
-            String query = ToolArguments.required(arguments, "query");
-            String player = ToolArguments.optional(arguments, "player");
-            int limit = ToolArguments.count(arguments, "limit", DEFAULT_LIMIT, MAX_LIMIT);
+            String query = LogArguments.required(arguments, "query");
+            String player = ToolArguments.text(arguments, "player");
+            int limit = ToolArguments.integer(arguments, "limit", DEFAULT_LIMIT, 1, MAX_LIMIT);
             String fullQuery = query;
             if (!player.isEmpty()) {
                 Optional<LogPlayer> found = this.find(player);

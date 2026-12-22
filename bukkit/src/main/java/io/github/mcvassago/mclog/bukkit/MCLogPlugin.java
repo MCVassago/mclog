@@ -1,9 +1,10 @@
 package io.github.mcvassago.mclog.bukkit;
 
-import io.github.mcvassago.mclog.bukkit.bridge.MCAgentsBridge;
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcvassago.mclog.bukkit.command.MCLogCommand;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
-import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import io.github.mcvassago.mclog.bukkit.tools.CurrentPort;
 import io.github.mcvassago.mclog.tools.LogTools;
 import org.bukkit.command.PluginCommand;
@@ -14,41 +15,19 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Shared bootstrap for every platform entry point.
- *
- * <p>The lifecycle is identical on SpigotMC, PaperMC and Folia; what differs is
- * gathered behind {@link PlatformSupport}, so a subclass supplies one object and
- * inherits everything else.</p>
+ * MCLog's entry point on SpigotMC, PaperMC and Folia.
  */
-public abstract class AbstractMCLogPlugin extends JavaPlugin {
+public final class MCLogPlugin extends JavaPlugin {
 
     /**
-     * The platform's scheduling support; null until enabled.
+     * The server's scheduling; null until enabled.
      */
-    private PlatformSupport platformSupport;
-
-    /**
-     * The binding to MCAgents; null until enabled.
-     */
-    private MCAgentsBridge bridge;
+    private PlatformScheduler scheduler;
 
     /**
      * What the current settings built; null while not running.
      */
     private volatile MCLogRuntime runtime;
-
-    /**
-     * Constructs the shared bootstrap; Bukkit constructs the plugin itself.
-     */
-    protected AbstractMCLogPlugin() {
-    }
-
-    /**
-     * Supplies the support object for the platform this plugin runs on.
-     *
-     * @return The platform's support object.
-     */
-    protected abstract PlatformSupport createPlatformSupport();
 
     /**
      * Boots the plugin.
@@ -63,22 +42,15 @@ public abstract class AbstractMCLogPlugin extends JavaPlugin {
             return;
         }
 
-        this.platformSupport = createPlatformSupport();
-        this.bridge = new MCAgentsBridge(logger);
-        this.bridge.bind();
+        this.scheduler = PlatformSchedulers.create(this);
         try {
-            this.runtime = new MCLogRuntime(this, this.platformSupport, this.bridge, LogConfig.read(getConfig()));
+            this.runtime = new MCLogRuntime(this, this.scheduler, LogConfig.read(getConfig()));
         } catch (RuntimeException e) {
             logger.log(Level.SEVERE, "MCLog could not open its database; fix config.yml and run /mclog reload.", e);
         }
 
         registerCommand();
-        // Registered once: the port forwards to whichever runtime is running,
-        // so a reload never leaves MCAgents with tools on a closed database.
-        this.bridge.register(LogTools.registered(new CurrentPort(() -> {
-            MCLogRuntime current = this.runtime;
-            return (current == null) ? null : current.port();
-        })));
+        registerTools();
 
         MCLogRuntime current = this.runtime;
         if (current != null) {
@@ -102,15 +74,26 @@ public abstract class AbstractMCLogPlugin extends JavaPlugin {
             if (old != null) {
                 old.close();
             }
-            if (!this.bridge.isAvailable()) {
-                this.bridge.bind();
-            }
-            this.runtime = new MCLogRuntime(this, this.platformSupport, this.bridge, config);
+            this.runtime = new MCLogRuntime(this, this.scheduler, config);
             return true;
         } catch (RuntimeException e) {
             getLogger().log(Level.SEVERE, "Could not reload config.yml.", e);
             return false;
         }
+    }
+
+    /**
+     * Offers the tools to every agent. Done once: the port forwards to
+     * whichever runtime is running, so a reload never leaves MCAgents with
+     * tools on a closed database.
+     */
+    private void registerTools() {
+        AgentServices.find(this).ifPresent(service ->
+                service.registerCategory(LogTools.CATEGORY_ID, LogTools.CATEGORY_DESCRIPTION));
+        AgentServices.register(this, LogTools.registered(new CurrentPort(() -> {
+            MCLogRuntime current = this.runtime;
+            return (current == null) ? null : current.port();
+        })));
     }
 
     /**
@@ -122,7 +105,7 @@ public abstract class AbstractMCLogPlugin extends JavaPlugin {
             getLogger().severe("plugin.yml declares no 'mclog' command; the command is unavailable.");
             return;
         }
-        MCLogCommand command = new MCLogCommand(this, this.platformSupport, () -> this.runtime, this::reloadRuntime);
+        MCLogCommand command = new MCLogCommand(this, this.scheduler, () -> this.runtime, this::reloadRuntime);
         registered.setExecutor(command);
         registered.setTabCompleter(command);
     }

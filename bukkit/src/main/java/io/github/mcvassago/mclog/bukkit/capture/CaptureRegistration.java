@@ -1,5 +1,6 @@
 package io.github.mcvassago.mclog.bukkit.capture;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvassago.mclog.bukkit.capture.event.EventListeners;
 import io.github.mcvassago.mclog.bukkit.capture.network.EjectOnQuit;
 import io.github.mcvassago.mclog.bukkit.capture.network.IncomingPacketHandler;
@@ -8,7 +9,6 @@ import io.github.mcvassago.mclog.bukkit.capture.network.NetworkInjector;
 import io.github.mcvassago.mclog.bukkit.capture.network.OutgoingPacketHandler;
 import io.github.mcvassago.mclog.bukkit.capture.network.PacketHandler;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
-import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
@@ -39,11 +39,11 @@ public final class CaptureRegistration implements AutoCloseable {
      * every online player's channel, each on that player's own thread.
      *
      * @param plugin   The plugin.
-     * @param platform The platform's scheduling.
+     * @param scheduler The server's scheduling.
      * @param config   The settings.
      * @param queue    Where every capture goes.
      */
-    public CaptureRegistration(JavaPlugin plugin, PlatformSupport platform, LogConfig config, CaptureQueue queue) {
+    public CaptureRegistration(JavaPlugin plugin, PlatformScheduler scheduler, LogConfig config, CaptureQueue queue) {
         if (config.events()) {
             for (Listener listener : EventListeners.create(queue, config.redactCommands())) {
                 listen(plugin, listener);
@@ -56,7 +56,7 @@ public final class CaptureRegistration implements AutoCloseable {
             listen(plugin, new InjectOnJoin(this.packets));
             listen(plugin, new EjectOnQuit(this.packets));
             for (Player player : Bukkit.getOnlinePlayers()) {
-                platform.createSenderExecutor(plugin, player).execute(() -> this.packets.inject(player));
+                scheduler.executeForEntity(player, () -> this.packets.inject(player));
             }
         } else {
             this.packets = null;

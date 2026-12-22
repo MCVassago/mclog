@@ -22,7 +22,7 @@ Operator-facing keys, defaults and meaning are in `wiki/configuration.md`. This 
 | Path | Role |
 |------|------|
 | `bukkit/.../config/LogConfig.java` | Reads `config.yml` into settings records |
-| `bukkit/.../config/AgentsSettings.java`, `MCAgentsGlobal.java` | The `agents` block and the `global` value resolved from MCAgents |
+| MCLibs `AgentsConfig`, `AgentsSettings` | The `agents` block and the `global` value resolved from the running agent service |
 | `platforms/engine/src/main/resources/config.yml` | The shipped copy |
 
 ## Rules and Invariants

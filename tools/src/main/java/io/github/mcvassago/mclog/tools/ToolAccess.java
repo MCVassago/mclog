@@ -1,5 +1,7 @@
 package io.github.mcvassago.mclog.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;

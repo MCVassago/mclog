@@ -1,5 +1,7 @@
 package io.github.mcvassago.mclog.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcvassago.mclog.api.model.Capture;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
 import io.github.mcvassago.mclog.common.format.Contents;
@@ -19,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
  * stored entry names every involved player as {@code Name (uuid)}, taken from
  * the captures rather than from the agent.</p>
  */
-final class WriteLogContentsTool implements PluginTool {
+final class WriteLogContentsTool implements AgentTool {
 
     /**
      * The server side.
@@ -70,11 +72,16 @@ final class WriteLogContentsTool implements PluginTool {
     }
 
     @Override
+    public String getPermission() {
+        return LogTools.TOOL_PERMISSION_PREFIX + getName();
+    }
+
+    @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return ToolAccess.serverOnly(caller, () -> {
-            String batchId = ToolArguments.required(arguments, "batch_id");
-            List<Long> ids = ToolArguments.ids(arguments, "capture_ids");
-            String contents = ToolArguments.required(arguments, "contents");
+            String batchId = LogArguments.required(arguments, "batch_id");
+            List<Long> ids = LogArguments.ids(arguments, "capture_ids");
+            String contents = LogArguments.required(arguments, "contents");
             OpenBatches.Batch batch = this.batches.get(batchId).orElse(null);
             if (batch == null) {
                 return CompletableFuture.completedFuture("Error: Batch '" + batchId + "' is not open.");

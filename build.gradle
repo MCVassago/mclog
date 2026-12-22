@@ -6,4 +6,5 @@ plugins {
 
 mcengineBuild {
     pluginName = 'MCLog'
+    packageRepositories = ['MCEngine/plugin-libs']
 }

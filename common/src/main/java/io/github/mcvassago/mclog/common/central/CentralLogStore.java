@@ -32,7 +32,7 @@ public final class CentralLogStore implements ILogStore {
      *
      * @param baseUrl        The base URL of the central server (a trailing slash is stripped).
      * @param apiToken       The Bearer token matching the server's {@code SERVER_API_TOKEN}.
-     * @param timeoutSeconds How long one request may take; zero or less falls back to 120 seconds.
+     * @param timeoutSeconds How long one request may take.
      */
     public CentralLogStore(String baseUrl, String apiToken, int timeoutSeconds) {
         this.http = new CentralHttp(baseUrl, apiToken, timeoutSeconds);
@@ -108,6 +108,6 @@ public final class CentralLogStore implements ILogStore {
 
     @Override
     public void close() {
-        // Nothing is held open between requests.
+        this.http.close();
     }
 }

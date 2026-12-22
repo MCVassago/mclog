@@ -1,8 +1,8 @@
 package io.github.mcvassago.mclog.bukkit.command;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvassago.mclog.api.model.LogEntry;
 import io.github.mcvassago.mclog.bukkit.MCLogRuntime;
-import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -23,9 +23,9 @@ final class CommandContext {
     private final JavaPlugin plugin;
 
     /**
-     * The platform's scheduling.
+     * The server's scheduling.
      */
-    private final PlatformSupport platform;
+    private final PlatformScheduler scheduler;
 
     /**
      * The running runtime; null while MCLog is disabled.
@@ -36,12 +36,12 @@ final class CommandContext {
      * Builds the context.
      *
      * @param plugin   The plugin.
-     * @param platform The platform's scheduling.
+     * @param scheduler The server's scheduling.
      * @param runtime  The running runtime.
      */
-    CommandContext(JavaPlugin plugin, PlatformSupport platform, Supplier<MCLogRuntime> runtime) {
+    CommandContext(JavaPlugin plugin, PlatformScheduler scheduler, Supplier<MCLogRuntime> runtime) {
         this.plugin = plugin;
-        this.platform = platform;
+        this.scheduler = scheduler;
         this.runtime = runtime;
     }
 
@@ -79,7 +79,7 @@ final class CommandContext {
      * @param lines  The lines.
      */
     void reply(CommandSender sender, List<String> lines) {
-        this.platform.createSenderExecutor(this.plugin, sender).execute(() -> lines.forEach(sender::sendMessage));
+        this.scheduler.runForSender(sender, () -> lines.forEach(sender::sendMessage));
     }
 
     /**

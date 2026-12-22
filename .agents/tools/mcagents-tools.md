@@ -11,8 +11,8 @@ related:
 source-paths:
   - tools/src/main/java/io/github/mcvassago/mclog/tools/
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/tools/
-  - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/bridge/MCAgentsBridge.java
-updated: 2026-12-05
+  - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/MCLogPlugin.java
+updated: 2026-12-22
 ---
 
 # MCAgents AI Tools
@@ -29,11 +29,11 @@ The `tools` module holds the tools offered to MCAgents under the category `mclog
 | `GetRecentLogsTool` | `get_recent_logs` | The server, an operator, or a holder of `mcvassago.mclog.search` |
 | `WriteLogContentsTool` | `write_log_contents` | MCLog's own agent only; never registered |
 
-Support classes: `LogTools` (registration), `ToolAccess` (`anyone`, `operatorOr`, `serverOnly`), `ToolArguments`, `ToolCaller`, `OpenBatches`, `LogToolPort`, `MCAgentsToolAdapter`. `bukkit/.../tools/BukkitLogToolPort` implements the port.
+Support classes: `LogTools` (registration), `ToolAccess` (`anyone`, `operatorOr`, `serverOnly`), `LogArguments` (required text and id lists), `OpenBatches`, `LogToolPort`. `AgentTool`, `ToolCaller` and `ToolArguments` come from MCLibs. `MCLogPlugin` registers the tools. `bukkit/.../tools/BukkitLogToolPort` implements the port.
 
 ## Rules and Invariants
 
-- Tools reach the server only through `LogToolPort`; `tools` imports no server or MCAgents type: [[module-boundaries]].
+- Tools reach the server only through `LogToolPort`; `tools` imports no server type: [[module-boundaries]].
 - `write_log_contents` accepts only the server caller and an open batch id, so nobody else can forge entries: [[0002-agent-writes-log-through-one-tool]].
 - Permission check order for a player: operator first, then the node, else denied. Nodes: [[permission-nodes]].
 - Add a tool with [Add an AI Tool](../skills/add-ai-tool/SKILL.md).
