@@ -1,6 +1,5 @@
-package io.github.mcvassago.mclog.papermc;
+package io.github.mcvassago.mclog.bukkit.platform;
 
-import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -8,16 +7,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.concurrent.Executor;
 
 /**
- * PaperMC platform support: the Bukkit scheduler, with one main thread.
+ * SpigotMC and PaperMC platform support: the Bukkit scheduler, with one main thread.
  */
-public class PaperPlatformSupport implements PlatformSupport {
-
-    /**
-     * Constructs the support object, for the PaperMC entry point and for the
-     * universal engine jar when it detects a PaperMC server.
-     */
-    public PaperPlatformSupport() {
-    }
+public class BukkitPlatformSupport implements PlatformSupport {
 
     /**
      * {@inheritDoc}

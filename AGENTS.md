@@ -27,7 +27,7 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 | `common/` | `LogService`, stores, central client, embedding client, vectors |
 | `tools/` | MCAgents AI tools |
 | `bukkit/` | Plugin base, capture, `/mclog` commands, config, MCAgents bridge |
-| `platforms/` | `spigotmc`, `papermc`, `foliamc` entry points and `engine`, the universal jar |
+| `platforms/` | `engine`, the entry point on every server and the universal jar |
 | `wiki/` | Human docs and changelogs (`wiki/logs/`) |
 | `.github/workflows/` | `publish.yml` and `release.yml` |
 

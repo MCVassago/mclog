@@ -4,7 +4,7 @@ description: Adds a database.type backend behind the ILogStore contract. Use whe
 metadata:
   tags: agents/skill area/storage
   related: "log-stores module-boundaries log-entry-rules"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Log Store
@@ -28,10 +28,10 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
 3. **Register it.** Add a case for the new `database.type` value to the `switch` in
    `bukkit/.../bukkit/LogStores.open`.
 4. **Add the driver.** If the store needs a JDBC driver the server does not ship, add it to
-   the `libraries` section of all four `platforms/*/src/main/resources/plugin.yml`, and as
+   the `libraries` section of `platforms/engine/src/main/resources/plugin.yml`, and as
    `compileOnly` in `common/build.gradle`.
 5. **Add the config.** Add the type and its block under `database` in all four
-   `platforms/*/src/main/resources/config.yml`.
+   `platforms/engine/src/main/resources/config.yml`.
 6. **Test.** Add a test under `common/src/test/java/io/github/mcvassago/mclog/common/`,
    mirroring `SqliteLogStoreTest` or `central/CentralLogStoreTest`.
 7. **Docs.** Update the `database` section of `wiki/configuration.md`, and the

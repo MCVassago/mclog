@@ -4,7 +4,7 @@ description: Adds an MCLog tool that MCAgents offers to agents under the mclog c
 metadata:
   tags: agents/skill area/tools
   related: "mcagents-tools permission-nodes module-boundaries"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add an AI Tool
@@ -33,7 +33,7 @@ Outcome: A registered, permission-guarded `PluginTool`.
    `AbstractMCLogPlugin` hands to `MCAgentsBridge`. A tool only MCLog's own agent uses
    gets a factory like `LogTools.writer` instead and is never registered.
 6. **Declare the node.** Add a new node, with its default, to the `permissions` section of
-   all four `platforms/*/src/main/resources/plugin.yml`, and to the
+   `platforms/engine/src/main/resources/plugin.yml`, and to the
    `mcvassago.mclog.tool.*` children when it defaults to `true`.
 7. **Test.** Extend `LogToolsTest` (the expected list in
    `registersTheFourReadToolsInTheCategory` and the tool's own behaviour, using
