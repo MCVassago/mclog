@@ -11,10 +11,9 @@ import java.util.concurrent.Executor;
  *
  * <p>What differs is scheduling: SpigotMC and PaperMC have one main thread and
  * one scheduler, while Folia has no main thread and runs each player on their
- * own region. That is platform API, so it is implemented in a platform module
- * and never named here. A per-platform plugin returns its own implementation
- * from {@code AbstractMCLogPlugin.createPlatformSupport()}, and the universal
- * engine jar detects the running server and returns the matching one.</p>
+ * own region. The engine module detects the running server and returns the
+ * matching implementation from
+ * {@code AbstractMCLogPlugin.createPlatformSupport()}.</p>
  */
 public interface PlatformSupport {
 

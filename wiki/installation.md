@@ -21,9 +21,10 @@
 4. Grant `mcvassago.mclog.search` to whoever may read the log. Operators hold every
    node by default (see [Commands](commands.md)).
 
-The same jar runs on every supported server: it detects Folia, then Paper, and falls back
-to Spigot. The server downloads HikariCP and the PostgreSQL driver from Maven Central
-on first start (`libraries` in `plugin.yml`); nothing else is bundled.
+The same jar runs on every supported server: it detects Folia, and uses the Bukkit
+scheduler on every other server. The server downloads HikariCP and the PostgreSQL
+driver from Maven Central on first start (`libraries` in `plugin.yml`); nothing else is
+bundled.
 
 ## Build from source
 
@@ -31,9 +32,7 @@ on first start (`libraries` in `plugin.yml`); nothing else is bundled.
 ./gradlew build
 ```
 
-The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`; it is also
-copied to `build/`. Set `ENGINE_PLUGIN_JAR_PATH` to a test server's `plugins` folder and
-the build copies it there too.
+The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`.
 
 ## Modules
 
@@ -43,7 +42,7 @@ the build copies it there too.
 | `common` | SQLite and PostgreSQL stores, the OpenRouter embedding client, `LogService`, `Contents`. | `io.github.mcvassago:mclog-common` |
 | `bukkit` | The plugin core: config, MCAgents bridge, capture, queue, agent writer, command. | `io.github.mcvassago:mclog-bukkit` |
 | `tools` | The AI tools, written against a local mirror of MCAgents' `AITool`. | Bundled only |
-| `platforms/*` | The Spigot, Paper and Folia entry points, and the `engine` that shades the universal jar. | Bundled only |
+| `platforms/engine` | The entry point on every server, the Folia scheduler, and the universal jar. | Bundled only |
 
 MCLog is never compiled against MCAgents: every call into it is made by reflection, so
 one MCLog build works across MCAgents releases.

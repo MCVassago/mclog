@@ -4,7 +4,7 @@ description: Captures a new Bukkit event into the MCLog capture queue. Use when 
 metadata:
   tags: agents/skill area/capture
   related: "capture-pipeline log-entry-rules"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add an Event Capture
@@ -31,7 +31,7 @@ Outcome: A new event listener registered in `EventListeners.create` that feeds `
 4. **Register it.** Add the listener to `EventListeners.create`. It is then switched by the
    existing `capture.events` key, so no new config key is needed.
 5. **Docs.** Add the type to the Bukkit events table in `wiki/capture.md`, and to the
-   `capture.events` comment in all four `platforms/*/src/main/resources/config.yml`.
+   `capture.events` comment in `platforms/engine/src/main/resources/config.yml`.
 
 ## Verification
 

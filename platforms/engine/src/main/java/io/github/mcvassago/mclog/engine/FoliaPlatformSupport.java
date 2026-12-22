@@ -1,4 +1,4 @@
-package io.github.mcvassago.mclog.foliamc;
+package io.github.mcvassago.mclog.engine;
 
 import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import org.bukkit.Bukkit;
@@ -17,13 +17,6 @@ import java.util.concurrent.Executor;
  * global region.</p>
  */
 public class FoliaPlatformSupport implements PlatformSupport {
-
-    /**
-     * Constructs the support object, for the FoliaMC entry point and for the
-     * universal engine jar when it detects a FoliaMC server.
-     */
-    public FoliaPlatformSupport() {
-    }
 
     /**
      * {@inheritDoc}

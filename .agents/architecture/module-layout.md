@@ -14,7 +14,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Module Layout
@@ -28,9 +28,8 @@ MCLog is a Bukkit-family plugin (SpigotMC, PaperMC, FoliaMC) published as `MCVas
 | `api` | Model records (`Capture`, `LogEntry`, `LogPlayer`, `LogMatch`), `ILogStore`, `IEmbeddingClient`, `ModelNames`. Published as `mclog-api`. | none |
 | `common` | `LogService`, the SQLite, PostgreSQL and central stores, the OpenRouter embedding client, vectors, contents formatting. Published as `mclog-common`. | none |
 | `tools` | The MCAgents AI tools and `MCAgentsToolAdapter`: [[mcagents-tools]]. | none |
-| `bukkit` | `AbstractMCLogPlugin`, event and packet capture, `/mclog` commands, config, the MCAgents bridge. | `spigot-api` |
-| `platforms:spigotmc`, `platforms:papermc`, `platforms:foliamc` | One `MCLogPlugin` and `PlatformSupport` per server. | that server's API |
-| `platforms:engine` | `MCLogEnginePlugin`, shading every module into the universal `MCLog` jar. Not published. | `spigot-api` |
+| `bukkit` | `AbstractMCLogPlugin`, event and packet capture, `/mclog` commands, config, the MCAgents bridge, `BukkitPlatformSupport` for SpigotMC and PaperMC. | `spigot-api` |
+| `platforms:engine` | `MCLogEnginePlugin` and `FoliaPlatformSupport`, shading every module into the universal `MCLog` jar. Not published. | `folia-api` |
 
 Package roots under `io.github.mcvassago.mclog`:
 
@@ -40,8 +39,8 @@ Package roots under `io.github.mcvassago.mclog`:
 
 ## Resources
 
-- Each `platforms/*/src/main/resources/` holds its own `plugin.yml` and `config.yml`. The engine jar keeps only its own copy of each.
-- Every `plugin.yml` takes its version from `project-version` in `gradle.properties`: [[gradle-build]].
+- `platforms/engine/src/main/resources/` holds the only `plugin.yml` and `config.yml`.
+- `plugin.yml` takes its version from `project-version` in `gradle.properties`: [[gradle-build]].
 - Human docs for configuration keys, capture, commands and AI tools are in `wiki/`.
 
 ## Related

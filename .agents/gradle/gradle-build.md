@@ -11,7 +11,7 @@ source-paths:
   - settings.gradle
   - build.gradle
   - gradle.properties
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Gradle Build
@@ -20,8 +20,9 @@ updated: 2026-12-05
 
 | Path | Role |
 |------|------|
-| `settings.gradle` | Includes `api`, `common`, `tools`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`; resolves the convention plugin from `https://maven.pkg.github.com/MCEngine/gradle-plugin` with `GITHUB_ACTOR` and `GITHUB_TOKEN`; applies foojay-resolver 1.0.0 |
-| `build.gradle` | Applies only `io.github.mcengine.build-logic` 0.1.0 and sets `mcengineBuild.developerUrl`. The plugin supplies group and version, Maven Central, the Java 25 toolchain, UTF-8, GitHub Packages publishing and Shadow |
+| `settings.gradle` | Includes `api`, `common`, `tools`, `bukkit` and `platforms:engine`; applies foojay-resolver 1.0.0. The convention plugin comes from the Gradle Plugin Portal, with no login |
+| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.3.0 and sets `mcengineBuild.pluginName`. The plugin supplies group and version, Maven Central, the Java 25 toolchain, UTF-8, the server API and test dependencies, `plugin.yml` expansion, GitHub Packages publishing and the shaded engine jar |
+| `common`, `tools`, `bukkit` `build.gradle` | Only the dependencies that module adds. `api` and `platforms/engine` need no build file |
 | `gradle.properties` | `project-group`, `git-org-name`, `git-repository`, `project-version` |
 
 ## Rules and Invariants

@@ -4,7 +4,7 @@ description: Adds a /mclog subcommand with its own permission node. Use when the
 metadata:
   tags: agents/skill area/commands
   related: "permission-nodes plugin-config"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Subcommand
@@ -29,7 +29,7 @@ Outcome: A registered `/mclog` subcommand with a declared node.
    `CommandContext.reply`, which returns to the sender's own thread on Folia.
 4. **List it.** Add the handler to the `listed` list in the `MCLogCommand` constructor.
    Help, tab completion and node filtering follow from that list.
-5. **Declare it.** In all four `platforms/*/src/main/resources/plugin.yml`, add the
+5. **Declare it.** In `platforms/engine/src/main/resources/plugin.yml`, add the
    subcommand to the `usage` line, add its node with `mcvassago.mclog.use` as a child, and
    add the node to the `mcvassago.mclog.*` children. Update the `MCLogCommand` class
    comment that lists the subcommands.
