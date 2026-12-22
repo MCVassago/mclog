@@ -1,6 +1,6 @@
 package io.github.mcvassago.mclog.bukkit;
 
-import io.github.mcvassago.mclog.bukkit.config.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ class LogConfigTest {
         LogConfig config = LogConfig.read(shipped());
         assertEquals(LogConfig.Mode.ALL, config.mode());
         assertEquals("sqlite", config.databaseType());
-        for (AgentsSettings.Modality modality : AgentsSettings.Modality.values()) {
+        for (Modality modality : Modality.values()) {
             assertTrue(config.agents().globalModel(modality), modality.key());
         }
         assertTrue(config.agents().globalToken());

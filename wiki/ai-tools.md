@@ -2,7 +2,7 @@
 
 MCLog registers four tools with MCAgents under the category `mclog`, so any agent on
 the server can look players up and read the log. A fifth tool is used only by MCLog's
-own agent. The binding is made at runtime by reflection.
+own agent. The tools are registered when MCLog starts.
 
 | Class | Tool name | Who may use it |
 |---|---|---|

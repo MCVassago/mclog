@@ -1,5 +1,8 @@
 package io.github.mcvassago.mclog.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcvassago.mclog.api.model.LogEntry;
 
 import java.util.List;
@@ -12,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>For operators or players with {@value LogTools#SEARCH_PERMISSION}.</p>
  */
-final class GetRecentLogsTool implements PluginTool {
+final class GetRecentLogsTool implements AgentTool {
 
     /**
      * The number of entries when the AI asks for none.
@@ -76,7 +79,7 @@ final class GetRecentLogsTool implements PluginTool {
     @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return ToolAccess.operatorOr(this.port, caller, LogTools.SEARCH_PERMISSION, () -> {
-            int limit = ToolArguments.count(arguments, "limit", DEFAULT_LIMIT, MAX_LIMIT);
+            int limit = ToolArguments.integer(arguments, "limit", DEFAULT_LIMIT, 1, MAX_LIMIT);
             return CompletableFuture.supplyAsync(() -> format(this.port.logs().store().recent(limit)),
                     this.port.background());
         });

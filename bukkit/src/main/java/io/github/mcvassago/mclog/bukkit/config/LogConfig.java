@@ -1,5 +1,7 @@
 package io.github.mcvassago.mclog.bukkit.config;
 
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcvassago.mclog.common.store.PostgresSettings;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -103,7 +105,7 @@ public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, Strin
         return new LogConfig(
                 config.getBoolean("enable", false),
                 Mode.parse(config.getString("mode", "all")),
-                AgentsSettings.read(config),
+                AgentsConfig.read(config),
                 config.getString("database.type", "sqlite").strip().toLowerCase(Locale.ROOT),
                 config.getString("database.sqlite.file", "mclog.db"),
                 postgres,

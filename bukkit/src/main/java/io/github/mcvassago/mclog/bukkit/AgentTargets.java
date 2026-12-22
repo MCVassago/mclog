@@ -1,10 +1,14 @@
 package io.github.mcvassago.mclog.bukkit;
 
+import io.github.mcengine.mclibs.api.agent.AgentService;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcvassago.mclog.api.ModelNames;
 import io.github.mcvassago.mclog.bukkit.capture.AgentTarget;
-import io.github.mcvassago.mclog.bukkit.config.AgentsSettings;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
+
+import java.util.Optional;
 
 /**
  * Resolves the models and key MCLog runs on, from its own {@code agents}
@@ -32,15 +36,15 @@ final class AgentTargets {
      * Resolves the embedding model and key.
      *
      * @param agents The {@code agents} block.
-     * @param global MCAgents' own settings.
+     * @param service The running agent service, if any.
      * @return The target; the default embedding model when none usable is set.
      */
-    static EmbeddingTarget embedding(AgentsSettings agents, AgentsSettings.Global global) {
-        String model = agents.resolveModel(AgentsSettings.Modality.EMBEDDINGS, global);
+    static EmbeddingTarget embedding(AgentsSettings agents, Optional<AgentService> service) {
+        String model = agents.resolveModel(Modality.EMBEDDINGS, service);
         if (model.isBlank() || FREE_ROUTER.equals(model)) {
             model = ModelNames.DEFAULT_EMBEDDING_MODEL;
         }
-        return new EmbeddingTarget(model, token(agents, global));
+        return new EmbeddingTarget(model, token(agents, service));
     }
 
     /**
@@ -48,30 +52,30 @@ final class AgentTargets {
      * {@code decisions} (or {@code text} when it is unset) in mode {@code filter}.
      *
      * @param config The settings.
-     * @param global MCAgents' own settings.
+     * @param service The running agent service, if any.
      * @return The target.
      */
-    static AgentTarget agent(LogConfig config, AgentsSettings.Global global) {
+    static AgentTarget agent(LogConfig config, Optional<AgentService> service) {
         AgentsSettings agents = config.agents();
         String model = "";
         if (config.mode() == LogConfig.Mode.FILTER) {
-            model = agents.resolveModel(AgentsSettings.Modality.DECISIONS, global);
+            model = agents.resolveModel(Modality.DECISIONS, service);
         }
         if (model.isBlank()) {
-            model = agents.resolveModel(AgentsSettings.Modality.TEXT, global);
+            model = agents.resolveModel(Modality.TEXT, service);
         }
-        return new AgentTarget(model, token(agents, global));
+        return new AgentTarget(model, token(agents, service));
     }
 
     /**
      * Resolves the key, treating MCAgents' placeholder as no key.
      *
      * @param agents The {@code agents} block.
-     * @param global MCAgents' own settings.
+     * @param service The running agent service, if any.
      * @return The key, or blank.
      */
-    private static String token(AgentsSettings agents, AgentsSettings.Global global) {
-        String token = agents.resolveToken(global);
+    private static String token(AgentsSettings agents, Optional<AgentService> service) {
+        String token = agents.resolveToken(service);
         return TOKEN_PLACEHOLDER.equalsIgnoreCase(token) ? "" : token;
     }
 }

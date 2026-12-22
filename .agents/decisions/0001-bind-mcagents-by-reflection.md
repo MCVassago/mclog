@@ -4,9 +4,10 @@ description: MCLog reaches MCAgents by reflection and never compiles against it.
 tags:
   - agents/decision
 date: 2026-10-26
-status: accepted
+status: superseded
 related:
   - "[[module-boundaries]]"
+  - "[[0007-shared-code-from-mclibs]]"
 ---
 
 # 0001 Bind MCAgents by Reflection

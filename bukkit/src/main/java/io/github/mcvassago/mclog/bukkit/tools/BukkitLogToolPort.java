@@ -1,14 +1,13 @@
 package io.github.mcvassago.mclog.bukkit.tools;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
-import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
 import io.github.mcvassago.mclog.common.service.LogService;
 import io.github.mcvassago.mclog.tools.LogToolPort;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -24,19 +23,14 @@ import java.util.function.Supplier;
  * <p>Name and UUID lookups read only the server's player cache, never Mojang's
  * API, so they are safe off the main thread. Operator and permission checks
  * run where the player may be touched — the main thread, or the player's
- * region on Folia — through {@link PlatformSupport#createSenderExecutor}.</p>
+ * region on Folia — through {@link PlatformScheduler#executeForEntity}.</p>
  */
 public final class BukkitLogToolPort implements LogToolPort {
 
     /**
-     * The plugin the work is scheduled for.
+     * The server's scheduling.
      */
-    private final JavaPlugin plugin;
-
-    /**
-     * The platform's scheduling.
-     */
-    private final PlatformSupport platform;
+    private final PlatformScheduler scheduler;
 
     /**
      * The log.
@@ -56,16 +50,14 @@ public final class BukkitLogToolPort implements LogToolPort {
     /**
      * Builds the port.
      *
-     * @param plugin     The plugin.
-     * @param platform   The platform's scheduling.
+     * @param scheduler  The server's scheduling.
      * @param logs       The log.
      * @param embedding  Resolves the embedding model and key per call.
      * @param background Runs database and embedding work; never a server thread.
      */
-    public BukkitLogToolPort(JavaPlugin plugin, PlatformSupport platform, LogService logs,
+    public BukkitLogToolPort(PlatformScheduler scheduler, LogService logs,
                              Supplier<EmbeddingTarget> embedding, Executor background) {
-        this.plugin = plugin;
-        this.platform = platform;
+        this.scheduler = scheduler;
         this.logs = logs;
         this.embedding = embedding;
         this.background = background;
@@ -128,7 +120,7 @@ public final class BukkitLogToolPort implements LogToolPort {
             return CompletableFuture.completedFuture(false);
         }
         CompletableFuture<Boolean> answer = new CompletableFuture<>();
-        this.platform.createSenderExecutor(this.plugin, player).execute(() ->
+        this.scheduler.executeForEntity(player, () ->
                 answer.complete(player.isOnline() && check.test(player)));
         // Folia skips the task when the player leaves first; never leave the tool hanging.
         return answer.completeOnTimeout(false, 10, TimeUnit.SECONDS);

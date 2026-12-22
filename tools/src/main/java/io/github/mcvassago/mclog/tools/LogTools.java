@@ -1,5 +1,7 @@
 package io.github.mcvassago.mclog.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+
 import java.util.List;
 
 /**
@@ -24,6 +26,12 @@ public final class LogTools {
     public static final String SEARCH_PERMISSION = "mcvassago.mclog.search";
 
     /**
+     * What the node of a tool without a node of its own starts with; the tool
+     * name follows.
+     */
+    static final String TOOL_PERMISSION_PREFIX = "mcvassago.mclog.tool.";
+
+    /**
      * Prevents instantiation: this class is a holder of static factories.
      */
     private LogTools() {
@@ -36,7 +44,7 @@ public final class LogTools {
      * @return {@code get_player_uuid}, {@code get_player_name},
      *         {@code get_log_contents} and {@code get_recent_logs}.
      */
-    public static List<PluginTool> registered(LogToolPort port) {
+    public static List<AgentTool> registered(LogToolPort port) {
         return List.of(new GetPlayerUuidTool(port), new GetPlayerNameTool(port), new GetLogContentsTool(port),
                 new GetRecentLogsTool(port));
     }
@@ -49,7 +57,7 @@ public final class LogTools {
      * @param batches The open batches.
      * @return {@code write_log_contents}.
      */
-    public static PluginTool writer(LogToolPort port, OpenBatches batches) {
+    public static AgentTool writer(LogToolPort port, OpenBatches batches) {
         return new WriteLogContentsTool(port, batches);
     }
 }

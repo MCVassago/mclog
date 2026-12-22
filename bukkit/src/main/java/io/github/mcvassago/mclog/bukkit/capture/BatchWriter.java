@@ -1,14 +1,17 @@
 package io.github.mcvassago.mclog.bukkit.capture;
 
+import io.github.mcengine.mclibs.api.agent.AgentRequest;
+import io.github.mcengine.mclibs.api.agent.AgentService;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcvassago.mclog.api.model.Capture;
-import io.github.mcvassago.mclog.bukkit.bridge.MCAgentsBridge;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
-import io.github.mcvassago.mclog.tools.LogTools;
 import io.github.mcvassago.mclog.tools.LogToolPort;
+import io.github.mcvassago.mclog.tools.LogTools;
 import io.github.mcvassago.mclog.tools.OpenBatches;
-import io.github.mcvassago.mclog.tools.PluginTool;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
@@ -37,7 +40,7 @@ public final class BatchWriter {
     /**
      * The agent.
      */
-    private final MCAgentsBridge bridge;
+    private final Supplier<Optional<AgentService>> service;
 
     /**
      * The model and key the agent runs on, resolved per batch.
@@ -52,7 +55,7 @@ public final class BatchWriter {
     /**
      * The write tool, shared by every batch.
      */
-    private final PluginTool writeTool;
+    private final AgentTool writeTool;
 
     /**
      * Writes what the agent did not.
@@ -78,15 +81,15 @@ public final class BatchWriter {
      * Builds the writer.
      *
      * @param config The settings.
-     * @param bridge The agent.
+     * @param service Finds the running agent service, asked before each batch.
      * @param port   The tools' view of the server.
      * @param agent  Resolves the model and key per batch.
      * @param logger The plugin logger.
      */
-    public BatchWriter(LogConfig config, MCAgentsBridge bridge, LogToolPort port, Supplier<AgentTarget> agent,
-                       Logger logger) {
+    public BatchWriter(LogConfig config, Supplier<Optional<AgentService>> service, LogToolPort port,
+                       Supplier<AgentTarget> agent, Logger logger) {
         this.config = config;
-        this.bridge = bridge;
+        this.service = service;
         this.agent = agent;
         this.warnings = new WarningThrottle(logger);
         this.plain = new PlainEntryWriter(port, this.warnings);
@@ -103,18 +106,21 @@ public final class BatchWriter {
             return;
         }
         boolean all = this.config.mode() == LogConfig.Mode.ALL;
+        Optional<AgentService> running = this.service.get();
         AgentTarget target = this.agent.get();
-        if (!this.bridge.isAvailable() || !target.usable()) {
+        if (running.isEmpty() || !target.usable()) {
             this.warnings.warn("agent", "MCLog's agent has no "
-                    + (this.bridge.isAvailable() ? "OpenRouter key or model" : "MCAgents") + "; "
+                    + (running.isEmpty() ? "MCAgents" : "OpenRouter key or model") + "; "
                     + (all ? "captures are written as plain entries." : "mode 'filter' skips captures until it does."));
             finish(captures, all);
             return;
         }
         OpenBatches.Batch batch = this.batches.open(captures);
         try {
-            this.bridge.prompt(target.model(), target.token(), BatchPrompt.build(batch.id(), captures, all),
-                            List.of(this.writeTool))
+            running.get().send(AgentRequest.of(ToolCaller.SERVER, target.model(),
+                                    BatchPrompt.build(batch.id(), captures, all))
+                            .withToken(target.token())
+                            .withTools(List.of(this.writeTool)))
                     .get(this.config.queue().timeoutSeconds(), TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

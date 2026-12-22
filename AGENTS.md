@@ -26,20 +26,21 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 | `api/` | Model records and the `ILogStore` and `IEmbeddingClient` contracts |
 | `common/` | `LogService`, stores, central client, embedding client, vectors |
 | `tools/` | MCAgents AI tools |
-| `bukkit/` | Plugin base, capture, `/mclog` commands, config, MCAgents bridge |
-| `platforms/` | `engine`, the entry point on every server and the universal jar |
+| `bukkit/` | Plugin base, capture, `/mclog` commands, config |
+| `platforms/` | `engine`, the universal jar with its `plugin.yml` and `config.yml` |
 | `wiki/` | Human docs and changelogs (`wiki/logs/`) |
 | `.github/workflows/` | `publish.yml` and `release.yml` |
 
 ## Key Boundaries
 
-- No server or MCAgents type in `api`, `common` or `tools`; MCAgents is bound by reflection: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- No server type in `api`, `common` or `tools`; shared code comes from MCLibs, never shaded: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Log entries name every player and model names follow one format: [Log Entry Rules](.agents/storage/log-entry-rules.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/commands/permission-nodes.md).
 - The plugin ships with `enable: false`: [Plugin Config](.agents/config/plugin-config.md).
 
 ## External Integrations
 
+- MCLibs (hard dependency) supplies the agent contract, the scheduler and the central client: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - MCAgents (hard dependency) hosts the agent and the tools: [MCAgents AI Tools](.agents/tools/mcagents-tools.md).
 - MCMultiverse and MCRealm are `softdepend` for load order: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - The `central` store calls the central server routes under `/api/mclog`: [Log Stores](.agents/storage/log-stores.md).

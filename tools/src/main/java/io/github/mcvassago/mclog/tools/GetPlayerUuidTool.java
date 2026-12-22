@@ -1,5 +1,8 @@
 package io.github.mcvassago.mclog.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -11,7 +14,7 @@ import java.util.concurrent.CompletableFuture;
  * <p>For normal players: a name and UUID are public, so any online player or
  * the server may ask.</p>
  */
-final class GetPlayerUuidTool implements PluginTool {
+final class GetPlayerUuidTool implements AgentTool {
 
     /**
      * The server side.
@@ -51,9 +54,14 @@ final class GetPlayerUuidTool implements PluginTool {
     }
 
     @Override
+    public String getPermission() {
+        return LogTools.TOOL_PERMISSION_PREFIX + getName();
+    }
+
+    @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return ToolAccess.anyone(this.port, caller, () -> {
-            String name = ToolArguments.required(arguments, "name");
+            String name = LogArguments.required(arguments, "name");
             return CompletableFuture.completedFuture(this.port.playerByName(name)
                     .map(player -> player.name() + "'s UUID is " + player.uuid() + ".")
                     .orElse("Error: No player named '" + name + "' has played on this server."));

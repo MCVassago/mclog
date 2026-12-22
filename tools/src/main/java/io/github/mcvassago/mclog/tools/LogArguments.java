@@ -1,5 +1,7 @@
 package io.github.mcvassago.mclog.tools;
 
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -8,12 +10,12 @@ import java.util.Map;
 /**
  * Reads the arguments an AI passed, tolerating the shapes models send.
  */
-final class ToolArguments {
+final class LogArguments {
 
     /**
      * Prevents instantiation: this class is a holder of static readers.
      */
-    private ToolArguments() {
+    private LogArguments() {
     }
 
     /**
@@ -25,47 +27,11 @@ final class ToolArguments {
      * @throws IllegalArgumentException When it is missing or blank.
      */
     static String required(Map<String, Object> arguments, String name) {
-        String value = optional(arguments, name);
+        String value = ToolArguments.text(arguments, name);
         if (value.isEmpty()) {
             throw new IllegalArgumentException("The '" + name + "' argument is required.");
         }
         return value;
-    }
-
-    /**
-     * Reads an optional text argument.
-     *
-     * @param arguments The arguments; may be null.
-     * @param name      The argument name.
-     * @return The stripped text, or empty when absent.
-     */
-    static String optional(Map<String, Object> arguments, String name) {
-        Object value = (arguments == null) ? null : arguments.get(name);
-        return (value == null) ? "" : value.toString().strip();
-    }
-
-    /**
-     * Reads a whole-number argument, clamped to a range.
-     *
-     * @param arguments The arguments.
-     * @param name      The argument name.
-     * @param fallback  The value when absent or unreadable.
-     * @param max       The largest value accepted.
-     * @return A value between 1 and the maximum.
-     */
-    static int count(Map<String, Object> arguments, String name, int fallback, int max) {
-        Object value = (arguments == null) ? null : arguments.get(name);
-        int parsed = fallback;
-        if (value instanceof Number number) {
-            parsed = number.intValue();
-        } else if (value != null) {
-            try {
-                parsed = (int) Double.parseDouble(value.toString().strip());
-            } catch (NumberFormatException e) {
-                parsed = fallback;
-            }
-        }
-        return Math.max(1, Math.min(parsed, max));
     }
 
     /**
@@ -78,7 +44,7 @@ final class ToolArguments {
      * @throws IllegalArgumentException When an element is not a whole number.
      */
     static List<Long> ids(Map<String, Object> arguments, String name) {
-        Object value = (arguments == null) ? null : arguments.get(name);
+        Object value = arguments.get(name);
         List<Object> items = new ArrayList<>();
         if (value instanceof Collection<?> collection) {
             items.addAll(collection);

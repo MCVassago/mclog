@@ -1,15 +1,15 @@
 package io.github.mcvassago.mclog.bukkit;
 
+import io.github.mcengine.mclibs.api.agent.AgentService;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
-import io.github.mcvassago.mclog.bukkit.bridge.MCAgentsBridge;
 import io.github.mcvassago.mclog.bukkit.capture.BatchWriter;
 import io.github.mcvassago.mclog.bukkit.capture.CaptureQueue;
 import io.github.mcvassago.mclog.bukkit.capture.CaptureRegistration;
-import io.github.mcvassago.mclog.bukkit.config.AgentsSettings;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
-import io.github.mcvassago.mclog.bukkit.config.MCAgentsGlobal;
-import io.github.mcvassago.mclog.bukkit.platform.PlatformSupport;
 import io.github.mcvassago.mclog.bukkit.tools.BukkitLogToolPort;
 import io.github.mcvassago.mclog.common.concurrent.DaemonThreads;
 import io.github.mcvassago.mclog.common.embedding.JdkHttpPoster;
@@ -19,9 +19,11 @@ import io.github.mcvassago.mclog.tools.LogToolPort;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 /**
  * Everything one enable (or reload) of MCLog builds from {@code config.yml},
@@ -73,28 +75,27 @@ public final class MCLogRuntime implements AutoCloseable {
      * Builds and starts a runtime.
      *
      * @param plugin   The plugin.
-     * @param platform The platform's scheduling.
-     * @param bridge   The bound MCAgents bridge.
+     * @param scheduler The server's scheduling.
      * @param config   The settings.
      * @throws LogException When the database cannot be opened.
      */
-    public MCLogRuntime(JavaPlugin plugin, PlatformSupport platform, MCAgentsBridge bridge, LogConfig config) {
+    public MCLogRuntime(JavaPlugin plugin, PlatformScheduler scheduler, LogConfig config) {
         this.config = config;
         this.store = LogStores.open(plugin, config);
         AgentsSettings agents = config.agents();
-        MCAgentsGlobal global = new MCAgentsGlobal();
+        Supplier<Optional<AgentService>> service = () -> AgentServices.find(plugin);
         LogService logs = new LogService(this.store,
                 new OpenRouterEmbeddingClient(new JdkHttpPoster(Duration.ofSeconds(30)),
                         OpenRouterEmbeddingClient.DEFAULT_BASE_URL));
         this.background = Executors.newFixedThreadPool(2, DaemonThreads.named("MCLog-db"));
-        this.port = new BukkitLogToolPort(plugin, platform, logs, () -> AgentTargets.embedding(agents, global),
+        this.port = new BukkitLogToolPort(scheduler, logs, () -> AgentTargets.embedding(agents, service.get()),
                 this.background);
-        this.writer = new BatchWriter(config, bridge, this.port, () -> AgentTargets.agent(config, global),
+        this.writer = new BatchWriter(config, service, this.port, () -> AgentTargets.agent(config, service.get()),
                 plugin.getLogger());
         LogConfig.QueueSettings queue = config.queue();
         this.queue = new CaptureQueue(queue.capacity(), queue.batchSize(), queue.flushSeconds(), queue.workers(),
                 this.writer::write, plugin.getLogger());
-        this.capture = new CaptureRegistration(plugin, platform, config, this.queue);
+        this.capture = new CaptureRegistration(plugin, scheduler, config, this.queue);
     }
 
     /**

@@ -20,7 +20,7 @@ log database with a vector embedding, and lets agents search that log semantical
 | `common` | `io.github.mcvassago:mclog-common` | Log stores, embeddings, formatting. |
 | `bukkit` | `io.github.mcvassago:mclog-bukkit` | The shared Bukkit plugin core. |
 | `tools` | bundled | The MCAgents AI tools. |
-| `platforms:engine` | bundled | Entry point and Folia scheduler. Shades everything into the universal `MCLog-{version}.jar`. |
+| `platforms:engine` | bundled | Shades everything into the universal `MCLog-{version}.jar`. |
 
 ## Build
 
@@ -29,7 +29,7 @@ log database with a vector embedding, and lets agents search that log semantical
 ```
 
 The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`. MCLog requires
-MCAgents on the server.
+MCLibs and MCAgents on the server.
 
 ## Documentation
 
