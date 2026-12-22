@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Plugin Optimization
 
-**Status:** in progress
+**Status:** done, merged through release 0.6.0
 
 ## Goal
 
@@ -38,3 +38,8 @@ Less code to maintain: the build comes from the convention plugin, one platform 
 - One entry point is left, `MCLogPlugin` in `bukkit`; `platforms/engine` holds only resources.
 - The old `agents.model` key is no longer read. Tool names, permission nodes and every other setting are unchanged.
 - `BatchWriterTest` proves the agent is prompted as the server with only the write tool, and that captures are written plainly without an agent; `ToolPermissionTest` locks every tool node.
+
+### Task 3: release/0.6.0
+
+- `project-version` is 0.6.0, with `wiki/logs/0/6/0/CHANGELOG.md`. A minor version while the major is 0: the plugin needs MCLibs, and library classes are gone.
+- `./gradlew build` passes. Not run on a live server.
