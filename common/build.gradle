@@ -2,7 +2,7 @@
 // drivers and MCLibs the central client, so nothing is shaded.
 dependencies {
     api project(':api')
-    compileOnly 'io.github.mcengine:plugin-libs-common:0.1.0'
+    compileOnly 'io.github.mcengine:plugin-libs-common:0.2.0'
     compileOnly 'com.google.code.gson:gson:2.14.0'
     compileOnly 'com.zaxxer:HikariCP:7.0.2'
 

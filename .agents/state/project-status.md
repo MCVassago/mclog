@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the MCLog repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Project Status
@@ -23,16 +23,16 @@ updated: 2026-12-22
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-22 |
-| Universal jar | `./gradlew :platforms:engine:shadowJar` | passed | 2026-12-22 |
+| Build and tests | `./gradlew build` | passed | 2026-12-23 |
+| Universal jar | `./gradlew :platforms:engine:shadowJar` | passed | 2026-12-23 |
 
 ## Versions and Environment
 
 - `project-version=0.6.0` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.3.0, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
-- Shared code from MCLibs 0.1.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- Shared code from MCLibs 0.2.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - Drivers via `plugin.yml` `libraries`: HikariCP 7.0.2 and PostgreSQL 42.7.8.
 
 ## Last Change
 
-- [[2026-12-22-plugin-optimization|Plugin Optimization]]
+- [[2026-12-23-embedding-transport|Embedding Transport]]

@@ -4,6 +4,7 @@ import io.github.mcengine.mclibs.api.agent.AgentService;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.common.http.JdkHttpTransport;
 import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
 import io.github.mcvassago.mclog.bukkit.capture.BatchWriter;
@@ -12,7 +13,6 @@ import io.github.mcvassago.mclog.bukkit.capture.CaptureRegistration;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.tools.BukkitLogToolPort;
 import io.github.mcvassago.mclog.common.concurrent.DaemonThreads;
-import io.github.mcvassago.mclog.common.embedding.JdkHttpPoster;
 import io.github.mcvassago.mclog.common.embedding.OpenRouterEmbeddingClient;
 import io.github.mcvassago.mclog.common.service.LogService;
 import io.github.mcvassago.mclog.tools.LogToolPort;
@@ -35,6 +35,11 @@ import java.util.function.Supplier;
  * lifecycle.</p>
  */
 public final class MCLogRuntime implements AutoCloseable {
+
+    /**
+     * How long one embedding request may take.
+     */
+    private static final Duration EMBEDDING_TIMEOUT = Duration.ofSeconds(30);
 
     /**
      * The settings.
@@ -85,7 +90,7 @@ public final class MCLogRuntime implements AutoCloseable {
         AgentsSettings agents = config.agents();
         Supplier<Optional<AgentService>> service = () -> AgentServices.find(plugin);
         LogService logs = new LogService(this.store,
-                new OpenRouterEmbeddingClient(new JdkHttpPoster(Duration.ofSeconds(30)),
+                new OpenRouterEmbeddingClient(new JdkHttpTransport(EMBEDDING_TIMEOUT, EMBEDDING_TIMEOUT, false),
                         OpenRouterEmbeddingClient.DEFAULT_BASE_URL));
         this.background = Executors.newFixedThreadPool(2, DaemonThreads.named("MCLog-db"));
         this.port = new BukkitLogToolPort(scheduler, logs, () -> AgentTargets.embedding(agents, service.get()),
