@@ -35,3 +35,11 @@ MCLibs and MCAgents on the server.
 
 [Installation](wiki/installation.md) · [Configuration](wiki/configuration.md) ·
 [Capture](wiki/capture.md) · [Commands](wiki/commands.md) · [AI tools](wiki/ai-tools.md)
+
+## License
+
+MCLog is open core. You may use, change and sell it under the
+[MCVassago Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCVassago/mclog>.
+[Read what this means](https://mcengine.github.io/license/).

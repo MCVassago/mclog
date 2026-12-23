@@ -10,6 +10,7 @@ updated: 2026-12-23
 
 ## 2026
 
+- 2026-12-23: [[2026-12-23-open-core-license|Open Core License]]
 - 2026-12-23: [[2026-12-23-embedding-transport|Embedding Transport]]
 - 2026-12-22: [[2026-12-22-plugin-optimization|Plugin Optimization]]
 - 2026-12-14: [[2026-12-14-convert-skills-to-skill-md|Convert Skills To SKILL.md]]
