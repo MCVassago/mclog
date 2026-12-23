@@ -4,11 +4,15 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.mcengine.mclibs.common.http.HttpCall;
+import io.github.mcengine.mclibs.common.http.HttpResult;
+import io.github.mcengine.mclibs.common.http.HttpTransport;
 import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.embedding.IEmbeddingClient;
 
-import java.util.LinkedHashMap;
+import java.net.URI;
 import java.util.Map;
+import java.util.concurrent.CompletionException;
 
 /**
  * Embeddings from OpenRouter's {@code POST /api/v1/embeddings}, the endpoint
@@ -36,7 +40,7 @@ public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
     /**
      * Sends the request.
      */
-    private final HttpPoster http;
+    private final HttpTransport http;
 
     /**
      * The API base, without a trailing slash.
@@ -49,7 +53,7 @@ public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
      * @param http    Sends the request.
      * @param baseUrl The API base; blank for OpenRouter's.
      */
-    public OpenRouterEmbeddingClient(HttpPoster http, String baseUrl) {
+    public OpenRouterEmbeddingClient(HttpTransport http, String baseUrl) {
         this.http = http;
         String base = (baseUrl == null || baseUrl.isBlank()) ? DEFAULT_BASE_URL : baseUrl.strip();
         this.baseUrl = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
@@ -64,24 +68,36 @@ public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
         JsonObject request = new JsonObject();
         request.addProperty("model", model);
         request.addProperty("input", input);
-        Map<String, String> headers = new LinkedHashMap<>();
-        headers.put("Authorization", "Bearer " + token.strip());
-        headers.put("Content-Type", "application/json");
-        headers.put("HTTP-Referer", "https://github.com/MCVassago");
-        headers.put("X-Title", "MCLog");
+        Map<String, String> headers = Map.of(
+                "Authorization", "Bearer " + token.strip(),
+                "Content-Type", "application/json",
+                "HTTP-Referer", "https://github.com/MCVassago",
+                "X-Title", "MCLog");
 
-        HttpPoster.Response response;
-        try {
-            response = this.http.post(this.baseUrl + "/embeddings", headers, request.toString());
-        } catch (Exception e) {
-            throw new LogException("The embedding request failed: " + e.getMessage(), e);
-        }
-        if (response.status() < 200 || response.status() >= 300) {
-            String body = (response.body() == null) ? "" : response.body();
+        HttpResult response = send(HttpCall.post(URI.create(this.baseUrl + "/embeddings"), headers, request.toString()));
+        if (!response.isSuccess()) {
+            String body = response.text();
             throw new LogException("OpenRouter answered " + response.status() + " for embeddings with " + model + ": "
                     + (body.length() > MAX_ERROR ? body.substring(0, MAX_ERROR) + "…" : body));
         }
-        return parse(response.body(), model);
+        return parse(response.text(), model);
+    }
+
+    /**
+     * Sends the request and waits for the answer; callers run off the game
+     * thread.
+     *
+     * @param call The request.
+     * @return The answer.
+     * @throws LogException When no answer arrived.
+     */
+    private HttpResult send(HttpCall call) {
+        try {
+            return this.http.send(call).join();
+        } catch (CompletionException e) {
+            Throwable cause = (e.getCause() == null) ? e : e.getCause();
+            throw new LogException("The embedding request failed: " + cause.getMessage(), cause);
+        }
     }
 
     /**

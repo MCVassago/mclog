@@ -23,7 +23,7 @@ Depend on the MCLibs plugin at runtime (`depend` in `plugin.yml`) and compile ag
 ## Consequences
 
 - A change to the agent contract fails the build instead of failing at runtime.
-- MCLog needs MCLibs 0.1.0 or newer and MCAgents 7.0.0 or newer on the server.
+- MCLog needs MCLibs 0.2.0 or newer and MCAgents 7.0.0 or newer on the server.
 - The libraries resolve from GitHub Packages, so a build needs `GITHUB_ACTOR` and `GITHUB_TOKEN`.
 
 ## Evidence

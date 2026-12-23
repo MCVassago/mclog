@@ -12,7 +12,7 @@ source-paths:
   - api/src/main/java/io/github/mcvassago/mclog/api/storage/
   - common/src/main/java/io/github/mcvassago/mclog/common/
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/LogStores.java
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Log Stores
@@ -27,7 +27,7 @@ updated: 2026-12-05
 | `common/.../store/PostgresLogStore.java`, `PostgresPool.java`, `PostgresSchema.java`, `PostgresSettings.java` | PostgreSQL with pgvector |
 | `common/.../central/CentralLogStore.java`, `CentralHttp.java`, `CentralJson.java` | Client of the central server under `/api/mclog` |
 | `common/.../store/LogRows.java` | Shared row mapping |
-| `common/.../embedding/OpenRouterEmbeddingClient.java` | `IEmbeddingClient` over OpenRouter `/api/v1/embeddings` |
+| `common/.../embedding/OpenRouterEmbeddingClient.java` | `IEmbeddingClient` over OpenRouter `/api/v1/embeddings`, sent through the MCLibs `HttpTransport` |
 | `common/.../vector/Vectors.java` | Vector helpers |
 | `bukkit/.../LogStores.java` | Picks the backend from `database.type` |
 
