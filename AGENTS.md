@@ -28,6 +28,7 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 | `tools/` | MCAgents AI tools |
 | `bukkit/` | Plugin base, capture, `/mclog` commands, config |
 | `platforms/` | `engine`, the universal jar with its `plugin.yml` and `config.yml` |
+| `skills/` | One skill per job another plugin has with MCLog |
 | `wiki/` | Human docs and changelogs (`wiki/logs/`) |
 | `.github/workflows/` | `publish.yml` and `release.yml` |
 
@@ -62,6 +63,9 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 
 ## Skills
 
+For people who change this repository:
+
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new `MCLogProvider` function
 - [Build the Plugin](.agents/skills/build-the-plugin/SKILL.md): build and test
 - [Add an Event Capture](.agents/skills/add-event-capture/SKILL.md): capture a new event
 - [Add a Subcommand](.agents/skills/add-subcommand/SKILL.md): new `/mclog` subcommand
@@ -69,6 +73,13 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
 - [Release a Version](.agents/skills/release-a-version/SKILL.md): release branch and workflows
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+For developers of other plugins (published on the docs website, public contract only):
+
+- [mclog-write-entry](skills/mclog-write-entry/SKILL.md): add an entry
+- [mclog-search-entries](skills/mclog-search-entries/SKILL.md): search by meaning
+- [mclog-read-recent-entries](skills/mclog-read-recent-entries/SKILL.md): read the newest entries
+- [mclog-read-status](skills/mclog-read-status/SKILL.md): count, database and model
 
 ## State and History
 

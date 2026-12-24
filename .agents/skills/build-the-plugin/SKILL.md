@@ -4,7 +4,7 @@ description: Builds and tests every MCLog module and produces the universal jar.
 metadata:
   tags: agents/skill area/build
   related: "gradle-build"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Build the Plugin

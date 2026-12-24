@@ -11,6 +11,12 @@ metadata:
 
 Outcome: A registered, permission-guarded `AgentTool`.
 
+## Rules
+
+- `tools/` is pure Java: no server type and no MCAgents type. MCLibs is `compileOnly` and never shaded.
+- Every tool has a node: `mcvassago.mclog.tool.<tool_name>`, or `mcvassago.mclog.search` for a tool that reads the log. Declare it in `plugin.yml` in the same change.
+- A log entry names every player as `Name (uuid)`.
+
 ## When to Use
 
 - A new AI tool must be offered to MCAgents.
@@ -44,7 +50,7 @@ Outcome: A registered, permission-guarded `AgentTool`.
 
 ## Verification
 
-- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) including `LogToolsTest` and `ToolPermissionTest`.
+- `./gradlew build` passes, with `GITHUB_ACTOR` and `GITHUB_TOKEN` set, including `LogToolsTest` and `ToolPermissionTest`.
 
 ## Related
 

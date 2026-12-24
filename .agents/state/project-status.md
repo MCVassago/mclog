@@ -14,6 +14,7 @@ updated: 2026-12-24
 ## Implemented Capabilities
 
 - One API file, `MCLogProvider`: complete, see [[0008-one-api-file]]
+- Skills for users of the plugin in `skills/`: complete
 - Event and packet capture into a bounded queue: complete, see [[capture-pipeline]]
 - Agent-written, embedded log entries on `sqlite`, `postgresql` and `central`: complete, see [[log-stores]]
 - Four MCAgents AI tools with permission nodes: complete, see [[mcagents-tools]]
@@ -36,4 +37,4 @@ updated: 2026-12-24
 
 ## Last Change
 
-- [[2026-12-24-one-api-file|One API File]]
+- [[2026-12-24-agent-skills|Agent Skills]]

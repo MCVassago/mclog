@@ -4,12 +4,19 @@ description: Adds a database.type backend behind the ILogStore contract. Use whe
 metadata:
   tags: agents/skill area/storage
   related: "log-stores module-boundaries log-entry-rules"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Log Store
 
 Outcome: A new `database.type` value backed by an `ILogStore` implementation.
+
+## Rules
+
+- Every `ILogStore` method may block; it is called only from background threads. Stores are thread safe and throw `LogException`.
+- `common` is pure Java. Drivers the server does not ship go in `plugin.yml` `libraries`, never shaded.
+- A stored model name is `{platform}/{model}` in lower case (`ModelNames.normalize`).
+- Only `MCLogProvider` and `LogService` are called from outside; do not add a store getter.
 
 ## When to Use
 
@@ -30,16 +37,16 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
 4. **Add the driver.** If the store needs a JDBC driver the server does not ship, add it to
    the `libraries` section of `platforms/engine/src/main/resources/plugin.yml`, and as
    `compileOnly` in `common/build.gradle`.
-5. **Add the config.** Add the type and its block under `database` in all four
+5. **Add the config.** Add the type and its block under `database` in
    `platforms/engine/src/main/resources/config.yml`.
 6. **Test.** Add a test under `common/src/test/java/io/github/mcvassago/mclog/common/`,
    mirroring `SqliteLogStoreTest` or `central/CentralLogStoreTest`.
 7. **Docs.** Update the `database` section of `wiki/configuration.md`, and the
-   `database.type` list in [[log-stores]].
+   `database.type` list in `.agents/storage/log-stores.md`.
 
 ## Verification
 
-- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) with the new store test.
+- `./gradlew build` passes, with `GITHUB_ACTOR` and `GITHUB_TOKEN` set, with the new store test.
 
 ## Related
 
