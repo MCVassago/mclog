@@ -32,9 +32,9 @@ updated: 2026-12-24
 
 - `project-version=0.9.0` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.4.1, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
-- Shared code from MCLibs 0.4.0 (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs 0.4.0.
+- Shared code from MCLibs 0.5.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs 0.5.0.
 
 ## Last Change
 
-- [[2026-12-24-minecraft-26-4|Minecraft 26.4]]
+- [[2026-12-24-version-check|Plugin Class and Version Check]]

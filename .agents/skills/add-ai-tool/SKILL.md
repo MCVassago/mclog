@@ -37,7 +37,7 @@ Outcome: A registered, permission-guarded `AgentTool`.
 4. **Pick the node.** Return `LogTools.TOOL_PERMISSION_PREFIX + getName()` from
    `getPermission()`, or `LogTools.SEARCH_PERMISSION` when the tool reads the log.
 5. **Register it.** Add the tool to `LogTools.registered(port)`, which
-   `MCLogPlugin` hands to MCAgents. A tool only MCLog's own agent uses
+   `MCLogLifecycle` hands to MCAgents. A tool only MCLog's own agent uses
    gets a factory like `LogTools.writer` instead and is never registered.
 6. **Declare the node.** Add a new node, with its default, to the `permissions` section of
    `platforms/engine/src/main/resources/plugin.yml`, and to the

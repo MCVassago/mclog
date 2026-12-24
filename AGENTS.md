@@ -35,6 +35,7 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 ## Key Boundaries
 
 - `common/.../MCLogProvider` is the whole API and only an API file; commands and AI tools go through it: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- `MCLogPlugin` holds only what the server calls and hands it to `MCLogLifecycle`. Put API in `MCLogProvider`, never in the plugin class.
 - No server type in `api`, `common` or `tools`; shared code comes from MCLibs, never shaded: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Log entries name every player and model names follow one format: [Log Entry Rules](.agents/storage/log-entry-rules.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/commands/permission-nodes.md).
