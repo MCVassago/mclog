@@ -3,13 +3,14 @@ name: History Index
 description: Reverse-chronological index of all change records for this repository.
 tags:
   - agents/history
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # History Index
 
 ## 2026
 
+- 2026-12-24: [[2026-12-24-one-api-file|One API File]]
 - 2026-12-23: [[2026-12-23-open-core-license|Open Core License]]
 - 2026-12-23: [[2026-12-23-embedding-transport|Embedding Transport]]
 - 2026-12-22: [[2026-12-22-plugin-optimization|Plugin Optimization]]

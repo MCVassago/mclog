@@ -2,8 +2,7 @@ package io.github.mcvassago.mclog.bukkit.tools;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
-import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
-import io.github.mcvassago.mclog.common.service.LogService;
+import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.tools.LogToolPort;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -12,10 +11,8 @@ import org.bukkit.entity.Player;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 /**
  * The server side of the tools, on Bukkit.
@@ -35,32 +32,17 @@ public final class BukkitLogToolPort implements LogToolPort {
     /**
      * The log.
      */
-    private final LogService logs;
+    private final MCLogProvider log;
 
     /**
-     * Resolves the embedding model and key per call.
-     */
-    private final Supplier<EmbeddingTarget> embedding;
-
-    /**
-     * Runs database and embedding work.
-     */
-    private final Executor background;
-
-    /**
-     * Builds the port.
+     * Creates the port.
      *
-     * @param scheduler  The server's scheduling.
-     * @param logs       The log.
-     * @param embedding  Resolves the embedding model and key per call.
-     * @param background Runs database and embedding work; never a server thread.
+     * @param scheduler The server's scheduling.
+     * @param log       The API of MCLog.
      */
-    public BukkitLogToolPort(PlatformScheduler scheduler, LogService logs,
-                             Supplier<EmbeddingTarget> embedding, Executor background) {
+    public BukkitLogToolPort(PlatformScheduler scheduler, MCLogProvider log) {
         this.scheduler = scheduler;
-        this.logs = logs;
-        this.embedding = embedding;
-        this.background = background;
+        this.log = log;
     }
 
     @Override
@@ -127,17 +109,7 @@ public final class BukkitLogToolPort implements LogToolPort {
     }
 
     @Override
-    public LogService logs() {
-        return this.logs;
-    }
-
-    @Override
-    public EmbeddingTarget embeddingTarget() {
-        return this.embedding.get();
-    }
-
-    @Override
-    public Executor background() {
-        return this.background;
+    public MCLogProvider log() {
+        return this.log;
     }
 }

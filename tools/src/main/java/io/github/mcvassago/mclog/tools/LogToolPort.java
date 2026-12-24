@@ -1,13 +1,12 @@
 package io.github.mcvassago.mclog.tools;
 
 import io.github.mcvassago.mclog.api.model.LogPlayer;
-import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
-import io.github.mcvassago.mclog.common.service.LogService;
+
+import io.github.mcvassago.mclog.common.MCLogProvider;
 
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
 /**
  * What the tools need from the running server, in plain data.
@@ -60,24 +59,10 @@ public interface LogToolPort {
     CompletableFuture<Boolean> hasPermission(UUID uuid, String permission);
 
     /**
-     * Gets the log, as currently configured.
+     * Gets the API of MCLog, through which the tools read and write the log.
      *
-     * @return The service.
+     * @return The provider.
+     * @throws io.github.mcvassago.mclog.api.LogException When MCLog is not running.
      */
-    LogService logs();
-
-    /**
-     * Resolves the embedding model and key at the moment of the call, so a
-     * {@code global} value follows MCAgents.
-     *
-     * @return The target.
-     */
-    EmbeddingTarget embeddingTarget();
-
-    /**
-     * Gets the executor blocking database and network work runs on.
-     *
-     * @return The executor; never a server thread.
-     */
-    Executor background();
+    MCLogProvider log();
 }

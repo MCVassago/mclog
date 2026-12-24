@@ -9,7 +9,6 @@ import org.bukkit.command.CommandSender;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * {@code /mclog search <query>}: the ten entries closest in meaning to the
@@ -60,8 +59,7 @@ final class SearchCommand implements SubCommand {
             return;
         }
         sender.sendMessage(ChatColor.GRAY + "Searching the log...");
-        CompletableFuture.supplyAsync(() -> current.port().logs().search(query, current.port().embeddingTarget(),
-                        10), current.port().background())
+        current.provider().search(query, 10)
                 .whenComplete((matches, error) -> {
                     List<String> lines = new ArrayList<>();
                     if (error != null) {

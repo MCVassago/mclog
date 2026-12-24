@@ -9,6 +9,7 @@ import io.github.mcvassago.mclog.api.model.Capture;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
+import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.common.service.LogService;
 import io.github.mcvassago.mclog.common.store.SqliteLogStore;
 import io.github.mcvassago.mclog.tools.LogToolPort;
@@ -52,9 +53,9 @@ class BatchWriterTest {
         this.store = new SqliteLogStore(this.dir.resolve("mclog.db"));
         this.store.initialize();
         this.port = mock(LogToolPort.class);
-        when(this.port.logs()).thenReturn(new LogService(this.store, (model, token, input) -> new float[]{1, 0}));
-        when(this.port.embeddingTarget()).thenReturn(new EmbeddingTarget("a/embed", "key"));
-        when(this.port.background()).thenReturn(Runnable::run);
+        when(this.port.log()).thenReturn(new MCLogProvider(
+                new LogService(this.store, (model, token, input) -> new float[]{1, 0}), this.store,
+                () -> new EmbeddingTarget("a/embed", "key"), Runnable::run));
     }
 
     @AfterEach

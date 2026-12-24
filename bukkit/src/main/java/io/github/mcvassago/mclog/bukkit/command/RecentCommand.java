@@ -7,7 +7,6 @@ import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * {@code /mclog recent [count]}: the newest entries, read on MCLog's database
@@ -65,7 +64,7 @@ final class RecentCommand implements SubCommand {
             sender.sendMessage(ChatColor.RED + "Usage: /mclog recent [count]");
             return;
         }
-        CompletableFuture.supplyAsync(() -> current.store().recent(limit), current.port().background())
+        current.provider().recent(limit)
                 .whenComplete((entries, error) -> {
                     List<String> lines = new ArrayList<>();
                     if (error != null) {

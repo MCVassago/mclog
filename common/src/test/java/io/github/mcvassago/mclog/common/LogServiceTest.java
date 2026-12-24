@@ -1,6 +1,7 @@
 package io.github.mcvassago.mclog.common;
 
 import io.github.mcvassago.mclog.api.LogException;
+import io.github.mcvassago.mclog.api.model.WriteResult;
 import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
 import io.github.mcvassago.mclog.common.service.LogService;
 import io.github.mcvassago.mclog.common.store.SqliteLogStore;
@@ -36,7 +37,7 @@ class LogServiceTest {
             LogService service = new LogService(store, (model, token, input) -> {
                 throw new LogException("down");
             });
-            LogService.WriteResult result = service.write("kept", new EmbeddingTarget("a/b", "k"));
+            WriteResult result = service.write("kept", new EmbeddingTarget("a/b", "k"));
             assertEquals("down", result.embeddingError().orElseThrow());
             assertEquals(1, store.count());
         }

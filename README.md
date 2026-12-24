@@ -22,6 +22,13 @@ log database with a vector embedding, and lets agents search that log semantical
 | `tools` | bundled | The MCAgents AI tools. |
 | `platforms:engine` | bundled | Shades everything into the universal `MCLog-{version}.jar`. |
 
+## For plugin developers
+
+`MCLogProvider` in `mclog-common` is the whole API of MCLog. Soft-depend on `MCLog` and load it from
+the Bukkit services manager. It can `write` an entry, `search` by meaning, read the `recent` entries,
+`count` them, and name the `backend` and `embeddingModel`. `/mclog reload` replaces it, so look it up
+at every use.
+
 ## Build
 
 ```bash

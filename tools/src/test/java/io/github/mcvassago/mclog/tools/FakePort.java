@@ -1,6 +1,8 @@
 package io.github.mcvassago.mclog.tools;
 
 import io.github.mcvassago.mclog.api.model.LogPlayer;
+import io.github.mcvassago.mclog.api.storage.ILogStore;
+import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
 import io.github.mcvassago.mclog.common.service.LogService;
 
@@ -11,7 +13,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
 /**
  * An in-memory server side for the tool tests.
@@ -22,10 +23,11 @@ final class FakePort implements LogToolPort {
     final Set<UUID> online = new HashSet<>();
     final Set<UUID> operators = new HashSet<>();
     final Set<UUID> searchers = new HashSet<>();
-    private final LogService logs;
+    private final MCLogProvider log;
 
-    FakePort(LogService logs) {
-        this.logs = logs;
+    FakePort(LogService logs, ILogStore store) {
+        this.log = new MCLogProvider(logs, store,
+                () -> new EmbeddingTarget("openai/text-embedding-3-small", "key"), Runnable::run);
     }
 
     LogPlayer add(String name, boolean isOnline) {
@@ -63,17 +65,7 @@ final class FakePort implements LogToolPort {
     }
 
     @Override
-    public LogService logs() {
-        return this.logs;
-    }
-
-    @Override
-    public EmbeddingTarget embeddingTarget() {
-        return new EmbeddingTarget("openai/text-embedding-3-small", "key");
-    }
-
-    @Override
-    public Executor background() {
-        return Runnable::run;
+    public MCLogProvider log() {
+        return this.log;
     }
 }

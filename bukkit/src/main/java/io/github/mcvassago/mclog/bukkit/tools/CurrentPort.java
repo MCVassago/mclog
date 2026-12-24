@@ -2,14 +2,12 @@ package io.github.mcvassago.mclog.bukkit.tools;
 
 import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
-import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
-import io.github.mcvassago.mclog.common.service.LogService;
+import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.tools.LogToolPort;
 
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 
 /**
@@ -73,17 +71,7 @@ public final class CurrentPort implements LogToolPort {
     }
 
     @Override
-    public LogService logs() {
-        return port().logs();
-    }
-
-    @Override
-    public EmbeddingTarget embeddingTarget() {
-        return port().embeddingTarget();
-    }
-
-    @Override
-    public Executor background() {
-        return port().background();
+    public MCLogProvider log() {
+        return port().log();
     }
 }

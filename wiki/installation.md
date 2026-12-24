@@ -44,7 +44,7 @@ The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`.
 | Module | Contents | Published |
 |---|---|---|
 | `api` | Models (`LogEntry`, `LogMatch`, `LogPlayer`, `Capture`), `ILogStore`, `IEmbeddingClient`, `ModelNames`. | `io.github.mcvassago:mclog-api` |
-| `common` | SQLite and PostgreSQL stores, the OpenRouter embedding client, `LogService`, `Contents`. | `io.github.mcvassago:mclog-common` |
+| `common` | `MCLogProvider` (the whole API), SQLite and PostgreSQL stores, the OpenRouter embedding client, `LogService`, `Contents`. | `io.github.mcvassago:mclog-common` |
 | `bukkit` | The plugin core: config, capture, queue, agent writer, command. | `io.github.mcvassago:mclog-bukkit` |
 | `tools` | The AI tools. | Bundled only |
 | `platforms/engine` | `plugin.yml`, `config.yml` and the universal jar. | Bundled only |
