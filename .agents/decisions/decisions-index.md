@@ -16,3 +16,4 @@ updated: 2026-12-24
 - 0006 accepted: [[0006-softdepend-on-multiverse-and-realm|Softdepend on MCMultiverse and MCRealm]]
 - 0007 accepted: [[0007-shared-code-from-mclibs|Shared Code from MCLibs]]
 - 0008 accepted: [[0008-one-api-file|One API File]]
+- 0009 accepted: [[0009-server-jar-in-bukkit|Server Jar in bukkit]]

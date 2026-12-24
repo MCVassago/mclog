@@ -9,7 +9,7 @@ related:
   - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
 source-paths:
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/Permissions.java
-  - platforms/engine/src/main/resources/plugin.yml
+  - bukkit/src/main/resources/plugin.yml
 updated: 2026-12-24
 ---
 

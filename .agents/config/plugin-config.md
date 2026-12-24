@@ -9,8 +9,8 @@ related:
   - "[[0005-disabled-by-default]]"
 source-paths:
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/config/
-  - platforms/engine/src/main/resources/config.yml
-updated: 2026-12-22
+  - bukkit/src/main/resources/config.yml
+updated: 2026-12-24
 ---
 
 # Plugin Config
@@ -23,7 +23,7 @@ Operator-facing keys, defaults and meaning are in `wiki/configuration.md`. This 
 |------|------|
 | `bukkit/.../config/LogConfig.java` | Reads `config.yml` into settings records |
 | MCLibs `AgentsConfig`, `AgentsSettings` | The `agents` block and the `global` value resolved from the running agent service |
-| `platforms/engine/src/main/resources/config.yml` | The shipped copy |
+| `bukkit/src/main/resources/config.yml` | The shipped copy |
 
 ## Rules and Invariants
 

@@ -28,7 +28,7 @@ Outcome: every module compiles, its tests pass and the universal jar exists.
 
 ## Verification
 
-- `./gradlew build` ends with `BUILD SUCCESSFUL`, and `platforms/engine/build/libs/MCLog-{version}.jar` exists. Tests live in `api`, `common`, `tools` and `bukkit`.
+- `./gradlew build` ends with `BUILD SUCCESSFUL`, and `build/libs/MCLog-{version}.jar` exists. Tests live in `api`, `common`, `tools` and `bukkit`.
 
 ## Related
 

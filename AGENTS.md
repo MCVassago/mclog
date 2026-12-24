@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in the MCLog repository. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-05
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -26,8 +26,7 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 | `api/` | Model records and the `ILogStore` and `IEmbeddingClient` contracts |
 | `common/` | `MCLogProvider` (the whole API), `LogService`, stores, central client, embedding client, vectors |
 | `tools/` | MCAgents AI tools |
-| `bukkit/` | Plugin base, capture, `/mclog` commands, config |
-| `platforms/` | `engine`, the universal jar with its `plugin.yml` and `config.yml` |
+| `bukkit/` | Plugin base, capture, `/mclog` commands, config, `plugin.yml`, `config.yml` and the server jar |
 | `skills/` | One skill per job another plugin has with MCLog |
 | `wiki/` | Human docs and changelogs (`wiki/logs/`) |
 | `.github/workflows/` | `publish.yml` and `release.yml` |

@@ -18,9 +18,8 @@ log database with a vector embedding, and lets agents search that log semantical
 |---|---|---|
 | `api` | `io.github.mcvassago:mclog-api` | Pure Java contracts and models. |
 | `common` | `io.github.mcvassago:mclog-common` | Log stores, embeddings, formatting. |
-| `bukkit` | `io.github.mcvassago:mclog-bukkit` | The shared Bukkit plugin core. |
+| `bukkit` | `io.github.mcvassago:mclog-bukkit` | The shared Bukkit plugin core. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `tools` | bundled | The MCAgents AI tools. |
-| `platforms:engine` | bundled | Shades everything into the universal `MCLog-{version}.jar`. |
 
 ## For plugin developers
 
@@ -35,7 +34,7 @@ at every use.
 ./gradlew build
 ```
 
-The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`. MCLog requires
+The universal jar is `build/libs/MCLog-{version}.jar`. MCLog requires
 MCLibs and MCAgents on the server.
 
 ## Documentation
