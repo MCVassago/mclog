@@ -20,6 +20,7 @@ updated: 2026-12-24
 - Four MCAgents AI tools with permission nodes: complete, see [[mcagents-tools]]
 - `/mclog` commands `help`, `status`, `search`, `recent`, `reload`: complete, see [[permission-nodes]]
 - Disabled by default: complete, see [[0005-disabled-by-default]]
+- `/mclog version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 

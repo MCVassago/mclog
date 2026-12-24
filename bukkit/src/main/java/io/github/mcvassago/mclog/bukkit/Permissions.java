@@ -35,6 +35,11 @@ public final class Permissions {
     public static final String RELOAD = "mcvassago.mclog.reload";
 
     /**
+     * Check for a newer version with {@code /mclog version check}.
+     */
+    public static final String VERSION = "mcvassago.mclog.version";
+
+    /**
      * Prevents instantiation: this class is a holder of constants.
      */
     private Permissions() {
