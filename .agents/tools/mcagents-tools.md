@@ -11,7 +11,7 @@ related:
 source-paths:
   - tools/src/main/java/io/github/mcvassago/mclog/tools/
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/tools/
-  - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/MCLogPlugin.java
+  - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/MCLogLifecycle.java
 updated: 2026-12-24
 ---
 
@@ -29,7 +29,7 @@ The `tools` module holds the tools offered to MCAgents under the category `mclog
 | `GetRecentLogsTool` | `get_recent_logs` | The server, an operator, or a holder of `mcvassago.mclog.search` |
 | `WriteLogContentsTool` | `write_log_contents` | MCLog's own agent only; never registered |
 
-Support classes: `LogTools` (registration), `ToolAccess` (`anyone`, `operatorOr`, `serverOnly`), `LogArguments` (required text and id lists), `OpenBatches`, `LogToolPort`. `AgentTool`, `ToolCaller` and `ToolArguments` come from MCLibs. `MCLogPlugin` registers the tools. `bukkit/.../tools/BukkitLogToolPort` implements the port. The tools read and write the log through `port.log()`, the `MCLogProvider`.
+Support classes: `LogTools` (registration), `ToolAccess` (`anyone`, `operatorOr`, `serverOnly`), `LogArguments` (required text and id lists), `OpenBatches`, `LogToolPort`. `AgentTool`, `ToolCaller` and `ToolArguments` come from MCLibs. `MCLogLifecycle` registers the tools. `bukkit/.../tools/BukkitLogToolPort` implements the port. The tools read and write the log through `port.log()`, the `MCLogProvider`.
 
 ## Rules and Invariants
 

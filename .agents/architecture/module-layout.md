@@ -28,7 +28,7 @@ MCLog is a Bukkit-family plugin (SpigotMC, PaperMC, FoliaMC) published as `MCVas
 | `api` | Model records (`Capture`, `LogEntry`, `LogPlayer`, `LogMatch`, `WriteResult`), `ILogStore`, `IEmbeddingClient`, `ModelNames`. Published as `mclog-api`. | none |
 | `common` | `MCLogProvider` (the whole API), `LogService`, the SQLite, PostgreSQL and central stores, the OpenRouter embedding client, vectors, contents formatting. Published as `mclog-common`. | none |
 | `tools` | The MCAgents AI tools: [[mcagents-tools]]. | none |
-| `bukkit` | `MCLogPlugin` (the entry point on every server), event and packet capture, `/mclog` commands, config. | `spigot-api` |
+| `bukkit` | `MCLogLifecycle` (started by the plugin class on every server), event and packet capture, `/mclog` commands, config. | `spigot-api` |
 | `platforms:engine` | `plugin.yml` and `config.yml`; shades every module into the universal `MCLog` jar. Not published. | none |
 
 Package roots under `io.github.mcvassago.mclog`:

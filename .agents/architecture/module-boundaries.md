@@ -20,7 +20,7 @@ Module contents are in [[module-layout]].
 ## Rules and Invariants
 
 - `common/.../common/MCLogProvider` is the whole API. Each function makes one call, holds no logic and has the only Javadoc of the function. Logic goes to a class next to it, such as `LogService` or `ReadLimit`. It has no getter for the store or threads. `MCLogProviderTest` enforces it: [[0008-one-api-file]]. ^api-file-rule
-- `MCLogPlugin` registers the provider with the services manager after the database opens, and unregisters it before closing, also on `/mclog reload`.
+- `MCLogLifecycle` registers the provider with the services manager after the database opens, and unregisters it before closing, also on `/mclog reload`.
 - `api`, `common` and `tools` are pure Java. They never import a server type. ^pure-java-rule
 - Only `bukkit` compiles against a server API, the Spigot API. Threading differences between servers are behind the MCLibs `PlatformScheduler`.
 - `plugin.yml` has `depend: [MCLibs, MCAgents]`. MCMultiverse and MCRealm are `softdepend` only, for load order: [[0006-softdepend-on-multiverse-and-realm]].
