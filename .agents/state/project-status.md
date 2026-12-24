@@ -9,7 +9,7 @@ updated: 2026-12-24
 # Project Status
 
 > [!abstract] Snapshot
-> MCLog 0.10.1 is released on master. All capabilities below are implemented. The repository has no git tags in this clone.
+> MCLog 0.11.0 is released on master. All capabilities below are implemented. The repository has no git tags in this clone.
 
 ## Implemented Capabilities
 
@@ -31,7 +31,7 @@ updated: 2026-12-24
 
 ## Versions and Environment
 
-- `project-version=0.10.1` in `gradle.properties`.
+- `project-version=0.11.0` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.0, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
 - Shared code from MCLibs 0.5.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - HikariCP and the database drivers come from MCLibs 0.5.0.

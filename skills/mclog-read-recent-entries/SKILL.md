@@ -42,8 +42,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcvassago:mclog-api:0.10.1'
-    compileOnly 'io.github.mcvassago:mclog-common:0.10.1'
+    compileOnly 'io.github.mcvassago:mclog-api:0.11.0'
+    compileOnly 'io.github.mcvassago:mclog-common:0.11.0'
 }
 ```
 
