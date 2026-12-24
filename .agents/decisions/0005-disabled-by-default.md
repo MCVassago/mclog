@@ -4,7 +4,8 @@ description: Every shipped config.yml has enable false so nothing is captured un
 tags:
   - agents/decision
 date: 2026-11-13
-status: accepted
+status: superseded
+superseded-by: "[[0010-runs-by-default]]"
 related:
   - "[[plugin-config]]"
 ---

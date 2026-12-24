@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 /**
  * {@code config.yml}, read once per enable or reload into plain values.
  *
- * @param enabled        False to keep the plugin installed but switched off.
  * @param mode           How the agent treats captures.
  * @param agents         The {@code agents} block.
  * @param databaseType   {@code sqlite}, {@code postgresql} or {@code central}.
@@ -27,7 +26,7 @@ import java.util.stream.Collectors;
  * @param incoming       The client-to-server packet filter.
  * @param outgoing       The server-to-client packet filter.
  */
-public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, String databaseType, String sqliteFile,
+public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, String sqliteFile,
                         PostgresSettings postgres, CentralSettings central, QueueSettings queue, boolean events, Set<String> redactCommands,
                         boolean packets, PacketFilter incoming, PacketFilter outgoing) {
 
@@ -103,7 +102,6 @@ public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, Strin
                 .filter(command -> !command.isEmpty())
                 .collect(Collectors.toUnmodifiableSet());
         return new LogConfig(
-                config.getBoolean("enable", false),
                 Mode.parse(config.getString("mode", "all")),
                 AgentsConfig.read(config),
                 config.getString("database.type", "sqlite").strip().toLowerCase(Locale.ROOT),
