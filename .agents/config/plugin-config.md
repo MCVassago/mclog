@@ -1,6 +1,6 @@
 ---
 name: Plugin Config
-description: How MCLog reads config.yml, the enable switch and capture mode, and where the shipped copy lives.
+description: How MCLog reads config.yml, the capture mode, and where the shipped copy lives.
 tags:
   - agents/domain
   - area/config
@@ -27,8 +27,7 @@ Operator-facing keys, defaults and meaning are in `wiki/configuration.md`. This 
 
 ## Rules and Invariants
 
-- The shipped `config.yml` has `enable: false`, and a missing `enable` key is read as `false`: [[0005-disabled-by-default]]. ^enable-rule
-- While `enable` is `false` the plugin logs one warning and disables itself: no capture, database or command.
+- There is no `enable` key: MCLog captures as soon as it is installed, into SQLite. See [[0010-runs-by-default]].
 - `mode` is `all` or `filter`: see [[capture-pipeline]].
 - A new key goes into `LogConfig.read` and into the shipped `config.yml` in the same change.
 - `/mclog reload` closes the running capture after it writes what it holds and starts a new one with the new settings.

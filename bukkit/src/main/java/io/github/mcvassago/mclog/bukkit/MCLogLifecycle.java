@@ -47,11 +47,6 @@ final class MCLogLifecycle {
     void start() {
         Logger logger = plugin.getLogger();
         plugin.saveDefaultConfig();
-        if (!plugin.getConfig().getBoolean("enable", false)) {
-            logger.warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCLog...");
-            plugin.getServer().getPluginManager().disablePlugin(plugin);
-            return;
-        }
 
         this.scheduler = PlatformSchedulers.create(plugin);
         try {

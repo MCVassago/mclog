@@ -98,8 +98,7 @@ A failed future carries the error as the cause of a `CompletionException`. MCLog
 
 ## Without MCLog
 
-`line` says MCLog is not running. The provider is also missing while `enable` is `false` in `plugins/MCLog/config.yml`, which is the default, and
-when MCLog could not open its database.
+`line` says MCLog is not running. The provider is also missing when MCLog could not open its database.
 
 ## Verification
 
