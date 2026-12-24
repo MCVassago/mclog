@@ -21,7 +21,7 @@ updated: 2026-12-22
 | Path | Role |
 |------|------|
 | `settings.gradle` | Includes `api`, `common`, `tools`, `bukkit` and `platforms:engine`; applies foojay-resolver 1.0.0. The convention plugin comes from the Gradle Plugin Portal, with no login |
-| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.3.0 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. The plugin supplies group and version, Maven Central, the Java 25 toolchain, UTF-8, the server API and test dependencies, `plugin.yml` expansion, GitHub Packages publishing and the shaded engine jar |
+| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.4.1 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. The plugin supplies group and version, Maven Central, the Java 25 toolchain, UTF-8, the server API and test dependencies, `plugin.yml` expansion, GitHub Packages publishing and the shaded engine jar |
 | `common`, `tools`, `bukkit` `build.gradle` | Only the dependencies that module adds. `api` and `platforms/engine` need no build file |
 | `gradle.properties` | `project-group`, `git-org-name`, `git-repository`, `project-version` |
 

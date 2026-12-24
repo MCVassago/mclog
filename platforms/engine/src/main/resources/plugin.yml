@@ -15,12 +15,6 @@ depend: [MCLibs, MCAgents]
 # enable first, the load order every MCPlugins plugin declares.
 softdepend: [MCMultiverse, MCRealm]
 
-# Database drivers the server does not ship, downloaded by the server at
-# startup instead of being shaded. SQLite is bundled with every server.
-libraries:
-  - com.zaxxer:HikariCP:7.0.2
-  - org.postgresql:postgresql:42.7.8
-
 commands:
   mclog:
     description: Search the activity log and see MCLog's state.

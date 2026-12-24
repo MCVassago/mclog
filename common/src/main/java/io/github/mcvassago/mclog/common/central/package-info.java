@@ -1,5 +1,5 @@
 /**
- * The client side of the central server ({@code MCEngine/server-expressjs}).
+ * The client side of the central server ({@code MCEngine/server-axum}).
  *
  * <p>{@link io.github.mcvassago.mclog.common.central.CentralLogStore} is the
  * {@code database.type: central} log store: entries, embeddings and the vector search all live

@@ -55,7 +55,7 @@ public record LogConfig(boolean enabled, Mode mode, AgentsSettings agents, Strin
      * The top-level {@code central_server} block, the same in every plugin on the network.
      *
      * @param url            The central server's base URL.
-     * @param token          The Bearer token matching its {@code SERVER_API_TOKEN}.
+     * @param token          The Bearer token matching its {@code MCCENTRAL_SERVER_API_KEY}.
      * @param timeoutSeconds How long one request may take.
      */
     public record CentralSettings(String url, String token, int timeoutSeconds) {

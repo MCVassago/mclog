@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Keeps the log on the central server ({@code MCEngine/server-expressjs}), used when
+ * Keeps the log on the central server ({@code MCEngine/server-axum}), used when
  * {@code database.type} is {@code central}.
  *
  * <p>Entries and their embeddings go to {@code /api/mclog}, and the vector search runs on the
@@ -31,7 +31,7 @@ public final class CentralLogStore implements ILogStore {
      * Builds the store.
      *
      * @param baseUrl        The base URL of the central server (a trailing slash is stripped).
-     * @param apiToken       The Bearer token matching the server's {@code SERVER_API_TOKEN}.
+     * @param apiToken       The Bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
      * @param timeoutSeconds How long one request may take.
      */
     public CentralLogStore(String baseUrl, String apiToken, int timeoutSeconds) {

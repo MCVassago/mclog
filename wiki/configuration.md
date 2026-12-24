@@ -80,8 +80,8 @@ plugin on the network.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `url` | `https://api.server.com` | The central server ([`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs), 0.1.0 or later), no trailing slash. |
-| `token` | empty | Its `SERVER_API_TOKEN`. Never logged. |
+| `url` | `https://api.server.com` | The central server ([`MCEngine/server-axum`](https://github.com/MCEngine/server-axum), 1.0.0 or newer), no trailing slash. |
+| `token` | empty | Its `MCCENTRAL_SERVER_API_KEY`. Never logged. |
 | `timeout_seconds` | `120` | How long one request may take. |
 
 With `central`, entries and embeddings go to the server under `/api/mclog`, and the

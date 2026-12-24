@@ -21,7 +21,7 @@ final class CentralHttp implements AutoCloseable {
      * Builds the client.
      *
      * @param baseUrl        The base URL of the central server.
-     * @param apiToken       The Bearer token matching the server's {@code SERVER_API_TOKEN}.
+     * @param apiToken       The Bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
      * @param timeoutSeconds How long one request may take.
      */
     CentralHttp(String baseUrl, String apiToken, int timeoutSeconds) {

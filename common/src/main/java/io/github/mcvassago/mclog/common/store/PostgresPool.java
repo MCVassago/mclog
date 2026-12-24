@@ -6,8 +6,7 @@ import io.github.mcvassago.mclog.api.LogException;
 
 /**
  * Opens the HikariCP pool the PostgreSQL log borrows connections from.
- * HikariCP and the driver are downloaded by the server through plugin.yml's
- * {@code libraries}.
+ * MCLibs provides HikariCP and the driver.
  */
 final class PostgresPool {
 
