@@ -4,12 +4,17 @@ description: Ships a new MCLog version through a release branch, the changelog a
 metadata:
   tags: agents/skill area/ci
   related: "release-workflows gradle-build"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Release a Version
 
 Outcome: `v{version}` is tagged, the library modules are published and `MCLog-{version}.jar` is attached to a GitHub release.
+
+## Rules
+
+- The owner approved the new version.
+- Only a merged `release/{version}` branch publishes; an ordinary merge publishes nothing.
 
 ## When to Use
 
@@ -20,8 +25,8 @@ Outcome: `v{version}` is tagged, the library modules are published and `MCLog-{v
 1. Branch from `master` as `release/{version}`.
 2. Set `project-version` in `gradle.properties` to `{version}`.
 3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, which becomes the release notes.
-4. Build: [Build the Plugin](../build-the-plugin/SKILL.md).
-5. Open a pull request from `release/{version}` into `master` and merge it. The merge starts Publish, then Release: [[release-workflows]].
+4. Run `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
+5. Open a pull request from `release/{version}` into `master` and merge it. The merge starts Publish, then Release, which call the shared `MCEngine/actions` workflows.
 
 ## Verification
 

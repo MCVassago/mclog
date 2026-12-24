@@ -4,12 +4,18 @@ description: Captures a new Bukkit event into the MCLog capture queue. Use when 
 metadata:
   tags: agents/skill area/capture
   related: "capture-pipeline log-entry-rules"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add an Event Capture
 
 Outcome: A new event listener registered in `EventListeners.create` that feeds `CaptureQueue`.
+
+## Rules
+
+- A handler only calls `queue.offer`, which never blocks. No prompt, database call or embedding runs on a server thread.
+- Listeners run at `MONITOR` with `ignoreCancelled = true` and only read the event.
+- Every entry names each player as `Name (uuid)`, so pass the players.
 
 ## When to Use
 
@@ -35,7 +41,7 @@ Outcome: A new event listener registered in `EventListeners.create` that feeds `
 
 ## Verification
 
-- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) and the type is listed in `wiki/capture.md`.
+- `./gradlew build` passes, with `GITHUB_ACTOR` and `GITHUB_TOKEN` set, and the type is listed in `wiki/capture.md`.
 
 ## Related
 

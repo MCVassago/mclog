@@ -43,6 +43,15 @@ MCLibs and MCAgents on the server.
 [Installation](wiki/installation.md) · [Configuration](wiki/configuration.md) ·
 [Capture](wiki/capture.md) · [Commands](wiki/commands.md) · [AI tools](wiki/ai-tools.md)
 
+## Skills
+
+One self-contained guide for each job another plugin has with MCLog:
+
+- [mclog-write-entry](skills/mclog-write-entry/SKILL.md): add an entry
+- [mclog-search-entries](skills/mclog-search-entries/SKILL.md): search by meaning
+- [mclog-read-recent-entries](skills/mclog-read-recent-entries/SKILL.md): read the newest entries
+- [mclog-read-status](skills/mclog-read-status/SKILL.md): count, database and model
+
 ## License
 
 MCLog is open core. You may use, change and sell it under the

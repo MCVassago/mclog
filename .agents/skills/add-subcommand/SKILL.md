@@ -11,6 +11,10 @@ metadata:
 
 Outcome: A registered `/mclog` subcommand with a declared node.
 
+## Rules
+
+- Every subcommand has its own node under `mcvassago.mclog` that grants `mcvassago.mclog.use`. Declare it in `Permissions.java` and `plugin.yml` in the same change. Command nodes default to op.
+
 ## When to Use
 
 - A new `/mclog {name}` action is needed.
@@ -37,7 +41,7 @@ Outcome: A registered `/mclog` subcommand with a declared node.
 
 ## Verification
 
-- `./gradlew build` passes ([Build the Plugin](../build-the-plugin/SKILL.md)) and the node appears in all four `plugin.yml` files.
+- `./gradlew build` passes, with `GITHUB_ACTOR` and `GITHUB_TOKEN` set, and the node is in `plugin.yml`.
 
 ## Related
 
