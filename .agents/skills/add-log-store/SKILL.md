@@ -14,7 +14,7 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
 ## Rules
 
 - Every `ILogStore` method may block; it is called only from background threads. Stores are thread safe and throw `LogException`.
-- `common` is pure Java. Drivers the server does not ship go in `plugin.yml` `libraries`, never shaded.
+- `common` is pure Java. Drivers come from MCLibs and are never shaded.
 - A stored model name is `{platform}/{model}` in lower case (`ModelNames.normalize`).
 - Only `MCLogProvider` and `LogService` are called from outside; do not add a store getter.
 
@@ -34,9 +34,9 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
    `LogConfig`.
 3. **Register it.** Add a case for the new `database.type` value to the `switch` in
    `bukkit/.../bukkit/LogStores.open`.
-4. **Add the driver.** If the store needs a JDBC driver the server does not ship, add it to
-   the `libraries` section of `platforms/engine/src/main/resources/plugin.yml`, and as
-   `compileOnly` in `common/build.gradle`.
+4. **Add the driver.** A driver that MCLibs does not list yet goes into the `plugin.yml` of MCLibs
+   (`MCEngine/plugin-libs`) first, and MCLibs is released. Then add it as `compileOnly` in
+   `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here.
 5. **Add the config.** Add the type and its block under `database` in
    `platforms/engine/src/main/resources/config.yml`.
 6. **Test.** Add a test under `common/src/test/java/io/github/mcvassago/mclog/common/`,

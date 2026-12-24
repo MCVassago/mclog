@@ -37,5 +37,5 @@ updated: 2026-12-24
 - Tables are `logs` and `log_embeddings`; PostgreSQL embeddings are `VECTOR(1536)`.
 - An entry whose embedding fails is kept without one: `/mclog recent` shows it, a search does not.
 - Embedding model fallback is `openai/text-embedding-3-small` when the configured one resolves to nothing or to `openrouter/free`.
-- The central store is configured by `central_server` (`url`, `token`, `timeout_seconds`) and needs the `/api/mclog` routes of the `server-expressjs` central server. MCLog does not start when the store cannot be reached.
+- The central store is configured by `central_server` (`url`, `token`, `timeout_seconds`) and needs the `/api/mclog` routes of the `server-axum` central server. MCLog does not start when the store cannot be reached.
 - Stored `model_name` format: [[log-entry-rules]]. Add a backend with [Add a Log Store](../skills/add-log-store/SKILL.md).

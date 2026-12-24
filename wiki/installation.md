@@ -2,8 +2,8 @@
 
 ## Requirements
 
-* A SpigotMC, PaperMC or FoliaMC server on Minecraft 26.3, running Java 25.
-* [MCLibs](https://github.com/MCEngine/plugin-libs) 0.2.0 or newer, which holds the code
+* A SpigotMC, PaperMC or FoliaMC server on Minecraft 26.3 or 26.4, running Java 25.
+* [MCLibs](https://github.com/MCEngine/plugin-libs) 0.4.0 or newer, which holds the code
   MCEngine family plugins share.
 * [MCAgents](https://github.com/MCPaimon/mcagents) 7.0.0 or newer, installed and enabled. MCLog
   declares it as a hard dependency: its agent writes the log entries and its tool
@@ -24,9 +24,8 @@
    node by default (see [Commands](commands.md)).
 
 The same jar runs on every supported server: MCLibs detects Folia and schedules
-work the way the server needs. The server downloads HikariCP and the PostgreSQL
-driver from Maven Central on first start (`libraries` in `plugin.yml`); nothing else is
-bundled.
+work the way the server needs. HikariCP and the PostgreSQL driver come with
+MCLibs: the server downloads them from Maven Central on the first start.
 
 ## Build from source
 

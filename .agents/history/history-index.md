@@ -10,6 +10,7 @@ updated: 2026-12-24
 
 ## 2026
 
+- 2026-12-24: [[2026-12-24-minecraft-26-4|Minecraft 26.4]]
 - 2026-12-24: [[2026-12-24-agent-skills|Agent Skills]]
 - 2026-12-24: [[2026-12-24-one-api-file|One API File]]
 - 2026-12-23: [[2026-12-23-open-core-license|Open Core License]]
