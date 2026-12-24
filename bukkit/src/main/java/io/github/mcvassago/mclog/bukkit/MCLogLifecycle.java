@@ -3,6 +3,7 @@ package io.github.mcvassago.mclog.bukkit;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcvassago.mclog.bukkit.command.MCLogCommand;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.tools.CurrentPort;
@@ -131,6 +132,7 @@ final class MCLogLifecycle {
         MCLogCommand command = new MCLogCommand(plugin, this.scheduler, () -> this.runtime, this::reloadRuntime);
         registered.setExecutor(command);
         registered.setTabCompleter(command);
+        PluginVersions.enable(plugin, "mclog", Permissions.VERSION);
     }
 
     /**

@@ -3,6 +3,7 @@ version: ${version}
 main: io.github.mcvassago.mclog.bukkit.MCLogPlugin
 api-version: '1.20'
 author: MCVassago
+website: https://github.com/MCVassago/mclog
 description: Asynchronous background logging for SpigotMC, PaperMC and FoliaMC, written and searched by MCAgents
 folia-supported: true
 
@@ -18,7 +19,7 @@ softdepend: [MCMultiverse, MCRealm]
 commands:
   mclog:
     description: Search the activity log and see MCLog's state.
-    usage: /mclog <help|status|search|recent|reload>
+    usage: /mclog <help|status|search|recent|reload|version check>
     permission: mcvassago.mclog.use
 
 # Every command and search node defaults to op: the log records what every player did.
@@ -49,6 +50,7 @@ permissions:
       mcvassago.mclog.status: true
       mcvassago.mclog.search: true
       mcvassago.mclog.reload: true
+      mcvassago.mclog.version: true
   # The command's own node. Every subcommand node below grants it, so a server
   # that grants only one subcommand node keeps that subcommand working.
   mcvassago.mclog.use:
@@ -71,6 +73,11 @@ permissions:
       mcvassago.mclog.use: true
   mcvassago.mclog.reload:
     description: Reread config.yml with /mclog reload.
+    default: op
+    children:
+      mcvassago.mclog.use: true
+  mcvassago.mclog.version:
+    description: Check for a newer version with /mclog version check
     default: op
     children:
       mcvassago.mclog.use: true

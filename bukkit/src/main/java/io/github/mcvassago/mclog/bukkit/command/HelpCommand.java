@@ -52,5 +52,8 @@ final class HelpCommand implements SubCommand {
                 sub.help(label).forEach(sender::sendMessage);
             }
         }
+        if (sender.hasPermission(Permissions.VERSION)) {
+            sender.sendMessage(ChatColor.YELLOW + "/" + label + " version check" + ChatColor.GRAY + " - check for a newer version");
+        }
     }
 }
