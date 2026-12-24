@@ -4,6 +4,7 @@ import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.embedding.IEmbeddingClient;
 import io.github.mcvassago.mclog.api.model.LogEntry;
 import io.github.mcvassago.mclog.api.model.LogMatch;
+import io.github.mcvassago.mclog.api.model.WriteResult;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
 
 import java.util.List;
@@ -18,15 +19,6 @@ import java.util.Optional;
  * background thread.</p>
  */
 public final class LogService {
-
-    /**
-     * What a write did.
-     *
-     * @param entry          The stored entry.
-     * @param embeddingError Why the entry has no embedding, or empty when it has one.
-     */
-    public record WriteResult(LogEntry entry, Optional<String> embeddingError) {
-    }
 
     /**
      * The database.
@@ -47,15 +39,6 @@ public final class LogService {
     public LogService(ILogStore store, IEmbeddingClient embeddings) {
         this.store = store;
         this.embeddings = embeddings;
-    }
-
-    /**
-     * Gets the database.
-     *
-     * @return The store.
-     */
-    public ILogStore store() {
-        return this.store;
     }
 
     /**

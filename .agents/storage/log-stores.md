@@ -12,12 +12,12 @@ source-paths:
   - api/src/main/java/io/github/mcvassago/mclog/api/storage/
   - common/src/main/java/io/github/mcvassago/mclog/common/
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/LogStores.java
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Log Stores
 
-`ILogStore` in `api` is the storage contract. `LogService` in `common/service` is the single entry point for writes and searches. Operator-facing schema and keys are in `wiki/configuration.md`.
+`ILogStore` in `api` is the storage contract. `LogService` in `common/service` holds the write and search logic. Everything outside calls `MCLogProvider`, which runs each call on the `MCLog-db` threads (2 plus `queue.workers`, because `PlainEntryWriter` batch workers wait for their writes). Operator-facing schema and keys are in `wiki/configuration.md`.
 
 ## Structure
 

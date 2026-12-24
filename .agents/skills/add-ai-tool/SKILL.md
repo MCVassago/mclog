@@ -4,7 +4,7 @@ description: Adds an MCLog tool that MCAgents offers to agents under the mclog c
 metadata:
   tags: agents/skill area/tools
   related: "mcagents-tools permission-nodes module-boundaries"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add an AI Tool
@@ -21,7 +21,8 @@ Outcome: A registered, permission-guarded `AgentTool`.
    `tools/src/main/java/io/github/mcvassago/mclog/tools/` that implements the
    MCLibs `AgentTool`, modelled on `GetPlayerNameTool`. Return `List.of(LogTools.CATEGORY_ID)` from
    `getCategories()` and a JSON schema string from `getParametersJsonSchema()`.
-2. **Reach the server only through `LogToolPort`.** If the tool needs something the port
+2. **Reach the server only through `LogToolPort`, and the log only through `port.log()`**
+   (`MCLogProvider`). If the tool needs something from the server that the port
    does not offer, add the method to `LogToolPort` and implement it in
    `bukkit/.../tools/BukkitLogToolPort`, plus the test double `tools/src/test/.../FakePort`.
 3. **Guard the call.** Wrap the body of `execute` in the matching `ToolAccess` check:

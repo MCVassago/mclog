@@ -7,7 +7,6 @@ import org.bukkit.command.CommandSender;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * {@code /mclog status}: the mode, backend, entry count, queue and writer
@@ -51,15 +50,15 @@ final class StatusCommand implements SubCommand {
         if (current == null) {
             return;
         }
-        CompletableFuture.supplyAsync(() -> current.store().count(), current.port().background())
+        current.provider().count()
                 .whenComplete((count, error) -> this.context.reply(sender, (error != null)
                         ? List.of(ChatColor.RED + "Could not read the log: " + CommandContext.message(error))
                         : List.of(
                         ChatColor.GOLD + "MCLog " + this.context.plugin().getDescription().getVersion()
                                 + ChatColor.GRAY + " - mode " + current.config().mode().name().toLowerCase(Locale.ROOT)
-                                + ", " + current.store().backend(),
+                                + ", " + current.provider().backend(),
                         ChatColor.GRAY + "Entries: " + count + ", embedded with "
-                                + current.port().embeddingTarget().model(),
+                                + current.provider().embeddingModel(),
                         ChatColor.GRAY + "Waiting: " + current.queue().waiting() + ", batches writing: "
                                 + current.queue().writing() + ", dropped: " + current.queue().dropped(),
                         ChatColor.GRAY + "Agent batches: " + current.writer().agentBatches() + ", plain entries: "

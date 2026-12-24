@@ -35,7 +35,7 @@ class LogToolsTest {
         this.store = new SqliteLogStore(this.dir.resolve("mclog.db"));
         this.store.initialize();
         this.port = new FakePort(new LogService(this.store, (model, token, input) ->
-                input.contains("diamond") ? new float[]{0, 1} : new float[]{1, 0}));
+                input.contains("diamond") ? new float[]{0, 1} : new float[]{1, 0}), this.store);
         this.steve = this.port.add("Steve", true);
         this.alex = this.port.add("Alex", false);
     }

@@ -12,7 +12,7 @@ related:
 source-paths:
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/capture/
   - common/src/main/java/io/github/mcvassago/mclog/common/service/LogService.java
-updated: 2026-12-05
+updated: 2026-12-24
 ---
 
 # Capture Pipeline
@@ -41,7 +41,7 @@ graph TD
     B --> W[BatchWorkers]
     W --> A[MCAgents agent]
     A --> T[write_log_contents]
-    T --> S[LogService and ILogStore]
+    T --> S[MCLogProvider, LogService, ILogStore]
 ```
 
 ## Rules and Invariants

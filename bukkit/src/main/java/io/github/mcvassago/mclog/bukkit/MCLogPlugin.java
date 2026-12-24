@@ -7,6 +7,8 @@ import io.github.mcvassago.mclog.bukkit.command.MCLogCommand;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.tools.CurrentPort;
 import io.github.mcvassago.mclog.tools.LogTools;
+import io.github.mcvassago.mclog.common.MCLogProvider;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -45,6 +47,7 @@ public final class MCLogPlugin extends JavaPlugin {
         this.scheduler = PlatformSchedulers.create(this);
         try {
             this.runtime = new MCLogRuntime(this, this.scheduler, LogConfig.read(getConfig()));
+            registerProvider(this.runtime);
         } catch (RuntimeException e) {
             logger.log(Level.SEVERE, "MCLog could not open its database; fix config.yml and run /mclog reload.", e);
         }
@@ -55,7 +58,7 @@ public final class MCLogPlugin extends JavaPlugin {
         MCLogRuntime current = this.runtime;
         if (current != null) {
             logger.info("MCLog enabled in mode '" + current.config().mode().name().toLowerCase(Locale.ROOT)
-                    + "' on " + current.store().backend() + ".");
+                    + "' on " + current.provider().backend() + ".");
         }
     }
 
@@ -71,15 +74,27 @@ public final class MCLogPlugin extends JavaPlugin {
             LogConfig config = LogConfig.read(getConfig());
             MCLogRuntime old = this.runtime;
             this.runtime = null;
+            getServer().getServicesManager().unregisterAll(this);
             if (old != null) {
                 old.close();
             }
             this.runtime = new MCLogRuntime(this, this.scheduler, config);
+            registerProvider(this.runtime);
             return true;
         } catch (RuntimeException e) {
             getLogger().log(Level.SEVERE, "Could not reload config.yml.", e);
             return false;
         }
+    }
+
+    /**
+     * Registers the API other plugins load.
+     *
+     * @param current The runtime whose database is open.
+     */
+    private void registerProvider(MCLogRuntime current) {
+        getServer().getServicesManager().register(MCLogProvider.class, current.provider(), this,
+                ServicePriority.Normal);
     }
 
     /**
@@ -118,6 +133,7 @@ public final class MCLogPlugin extends JavaPlugin {
     public void onDisable() {
         MCLogRuntime current = this.runtime;
         this.runtime = null;
+        getServer().getServicesManager().unregisterAll(this);
         if (current != null) {
             current.close();
         }

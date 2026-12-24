@@ -101,8 +101,7 @@ final class GetLogContentsTool implements AgentTool {
                 fullQuery = found.get().label() + ": " + query;
             }
             String search = fullQuery;
-            return CompletableFuture.supplyAsync(() -> format(this.port.logs()
-                    .search(search, this.port.embeddingTarget(), limit)), this.port.background());
+            return this.port.log().search(search, limit).thenApply(GetLogContentsTool::format);
         });
     }
 

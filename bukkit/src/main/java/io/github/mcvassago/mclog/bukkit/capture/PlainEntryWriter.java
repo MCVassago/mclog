@@ -1,13 +1,14 @@
 package io.github.mcvassago.mclog.bukkit.capture;
 
-import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.model.Capture;
+import io.github.mcvassago.mclog.api.model.WriteResult;
+import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.common.format.Contents;
-import io.github.mcvassago.mclog.common.service.EmbeddingTarget;
-import io.github.mcvassago.mclog.common.service.LogService;
 import io.github.mcvassago.mclog.tools.LogToolPort;
 
 import java.util.List;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -50,16 +51,17 @@ final class PlainEntryWriter {
      * @param captures The captures.
      */
     void write(List<Capture> captures) {
-        LogService logs = this.port.logs();
-        EmbeddingTarget embedding = this.port.embeddingTarget();
+        MCLogProvider log = this.port.log();
         for (Capture capture : captures) {
             try {
-                LogService.WriteResult result = logs.write(Contents.plain(capture), embedding);
+                // A batch worker thread, so waiting is fine and keeps the entries in order.
+                WriteResult result = log.write(Contents.plain(capture)).join();
                 this.written.incrementAndGet();
                 result.embeddingError().ifPresent(error -> this.warnings.warn("embed",
                         "MCLog stored an entry without its embedding: " + error));
-            } catch (LogException e) {
-                this.warnings.warn("store", "MCLog could not store a log entry: " + e.getMessage());
+            } catch (CompletionException | RejectedExecutionException e) {
+                Throwable cause = (e.getCause() != null) ? e.getCause() : e;
+                this.warnings.warn("store", "MCLog could not store a log entry: " + cause.getMessage());
                 return;
             }
         }

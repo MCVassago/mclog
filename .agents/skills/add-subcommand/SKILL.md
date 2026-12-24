@@ -4,7 +4,7 @@ description: Adds a /mclog subcommand with its own permission node. Use when the
 metadata:
   tags: agents/skill area/commands
   related: "permission-nodes plugin-config"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Subcommand
@@ -24,8 +24,8 @@ Outcome: A registered `/mclog` subcommand with a declared node.
    `SubCommand`, modelled on `StatusCommand`: `name()`, `permission()`, `help(label)` and
    `execute`.
 3. **Stay off the server thread.** In `execute`, get the runtime with
-   `CommandContext.running(sender, node)`, which also checks the node, run any store or
-   embedding work on `runtime.port().background()`, and answer through
+   `CommandContext.running(sender, node)`, which also checks the node, read and write only through
+   `runtime.provider()`, whose futures run off the server thread, and answer through
    `CommandContext.reply`, which returns to the sender's own thread on Folia.
 4. **List it.** Add the handler to the `listed` list in the `MCLogCommand` constructor.
    Help, tab completion and node filtering follow from that list.

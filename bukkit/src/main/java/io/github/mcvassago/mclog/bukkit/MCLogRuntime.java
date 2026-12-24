@@ -12,6 +12,7 @@ import io.github.mcvassago.mclog.bukkit.capture.CaptureQueue;
 import io.github.mcvassago.mclog.bukkit.capture.CaptureRegistration;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.tools.BukkitLogToolPort;
+import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.common.concurrent.DaemonThreads;
 import io.github.mcvassago.mclog.common.embedding.OpenRouterEmbeddingClient;
 import io.github.mcvassago.mclog.common.service.LogService;
@@ -54,6 +55,11 @@ public final class MCLogRuntime implements AutoCloseable {
     /**
      * The tools' view of the server.
      */
+    private final MCLogProvider provider;
+
+    /**
+     * What the AI tools and the capture writers use.
+     */
     private final LogToolPort port;
 
     /**
@@ -92,9 +98,11 @@ public final class MCLogRuntime implements AutoCloseable {
         LogService logs = new LogService(this.store,
                 new OpenRouterEmbeddingClient(new JdkHttpTransport(EMBEDDING_TIMEOUT, EMBEDDING_TIMEOUT, false),
                         OpenRouterEmbeddingClient.DEFAULT_BASE_URL));
-        this.background = Executors.newFixedThreadPool(2, DaemonThreads.named("MCLog-db"));
-        this.port = new BukkitLogToolPort(scheduler, logs, () -> AgentTargets.embedding(agents, service.get()),
-                this.background);
+        this.background = Executors.newFixedThreadPool(2 + config.queue().workers(),
+                DaemonThreads.named("MCLog-db"));
+        this.provider = new MCLogProvider(logs, this.store,
+                () -> AgentTargets.embedding(agents, service.get()), this.background);
+        this.port = new BukkitLogToolPort(scheduler, this.provider);
         this.writer = new BatchWriter(config, service, this.port, () -> AgentTargets.agent(config, service.get()),
                 plugin.getLogger());
         LogConfig.QueueSettings queue = config.queue();
@@ -140,12 +148,12 @@ public final class MCLogRuntime implements AutoCloseable {
     }
 
     /**
-     * Gets the database.
+     * Gets the API of MCLog on this runtime's database.
      *
-     * @return The store.
+     * @return The provider.
      */
-    public ILogStore store() {
-        return this.store;
+    public MCLogProvider provider() {
+        return this.provider;
     }
 
     /**

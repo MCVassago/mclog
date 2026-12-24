@@ -80,8 +80,7 @@ final class GetRecentLogsTool implements AgentTool {
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return ToolAccess.operatorOr(this.port, caller, LogTools.SEARCH_PERMISSION, () -> {
             int limit = ToolArguments.integer(arguments, "limit", DEFAULT_LIMIT, 1, MAX_LIMIT);
-            return CompletableFuture.supplyAsync(() -> format(this.port.logs().store().recent(limit)),
-                    this.port.background());
+            return this.port.log().recent(limit).thenApply(GetRecentLogsTool::format);
         });
     }
 

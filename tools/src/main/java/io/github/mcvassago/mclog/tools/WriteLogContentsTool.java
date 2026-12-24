@@ -5,7 +5,6 @@ import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcvassago.mclog.api.model.Capture;
 import io.github.mcvassago.mclog.api.model.LogPlayer;
 import io.github.mcvassago.mclog.common.format.Contents;
-import io.github.mcvassago.mclog.common.service.LogService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,12 +98,11 @@ final class WriteLogContentsTool implements AgentTool {
                 players.addAll(capture.players());
             }
             String text = Contents.withPlayers(contents, players);
-            return CompletableFuture.supplyAsync(() -> {
-                LogService.WriteResult result = this.port.logs().write(text, this.port.embeddingTarget());
+            return this.port.log().write(text).thenApply(result -> {
                 batch.markWritten(ids);
                 return "Written as log entry #" + result.entry().id()
                         + result.embeddingError().map(e -> " (not embedded: " + e + ")").orElse("") + ".";
-            }, this.port.background());
+            });
         });
     }
 }
