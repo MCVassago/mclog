@@ -27,15 +27,15 @@ updated: 2026-12-24
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
 | Build and tests | `./gradlew build` | passed | 2026-12-24 |
-| Universal jar | `./gradlew :platforms:engine:shadowJar` | passed | 2026-12-24 |
+| Universal jar | `./gradlew :bukkit:shadowJar` | passed | 2026-12-24 |
 
 ## Versions and Environment
 
 - `project-version=0.10.0` in `gradle.properties`.
-- Convention plugin `io.github.mcengine.build-logic` 0.4.1, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
+- Convention plugin `io.github.mcengine.build-logic` 0.5.0, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
 - Shared code from MCLibs 0.5.0 (`compileOnly`, `depend`): see [[module-boundaries]].
 - HikariCP and the database drivers come from MCLibs 0.5.0.
 
 ## Last Change
 
-- [[2026-12-24-version-check|Plugin Class and Version Check]]
+- [[2026-12-24-server-jar-in-bukkit|Server Jar in bukkit]]

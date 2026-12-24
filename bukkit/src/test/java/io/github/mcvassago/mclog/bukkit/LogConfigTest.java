@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LogConfigTest {
 
     private static YamlConfiguration shipped() throws Exception {
-        Path file = Path.of("..", "platforms", "engine", "src", "main", "resources", "config.yml");
+        Path file = Path.of("src", "main", "resources", "config.yml");
         try (InputStreamReader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
             return YamlConfiguration.loadConfiguration(reader);
         }

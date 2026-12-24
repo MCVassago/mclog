@@ -36,7 +36,7 @@ MCLibs: the server downloads them from Maven Central on the first start.
 Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first: the MCLibs libraries come from GitHub
 Packages, which asks for a login even for public packages.
 
-The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`.
+The universal jar is `build/libs/MCLog-{version}.jar`.
 
 ## Modules
 
@@ -44,9 +44,8 @@ The universal jar is `platforms/engine/build/libs/MCLog-{version}.jar`.
 |---|---|---|
 | `api` | Models (`LogEntry`, `LogMatch`, `LogPlayer`, `Capture`), `ILogStore`, `IEmbeddingClient`, `ModelNames`. | `io.github.mcvassago:mclog-api` |
 | `common` | `MCLogProvider` (the whole API), SQLite and PostgreSQL stores, the OpenRouter embedding client, `LogService`, `Contents`. | `io.github.mcvassago:mclog-common` |
-| `bukkit` | The plugin core: config, capture, queue, agent writer, command. | `io.github.mcvassago:mclog-bukkit` |
+| `bukkit` | The plugin core: config, capture, queue, agent writer, command. Holds `plugin.yml` and `config.yml`, and builds the server jar. | `io.github.mcvassago:mclog-bukkit` |
 | `tools` | The AI tools. | Bundled only |
-| `platforms/engine` | `plugin.yml`, `config.yml` and the universal jar. | Bundled only |
 
 MCLog uses MCAgents through the interface MCLibs defines, and MCAgents registers itself
 as that service when it starts.

@@ -9,7 +9,7 @@ related:
   - "[[0007-shared-code-from-mclibs]]"
 source-paths:
   - build.gradle
-  - platforms/engine/src/main/resources/plugin.yml
+  - bukkit/src/main/resources/plugin.yml
 updated: 2026-12-24
 ---
 

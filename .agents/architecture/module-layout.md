@@ -13,7 +13,6 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-  - platforms/
 updated: 2026-12-24
 ---
 
@@ -28,8 +27,7 @@ MCLog is a Bukkit-family plugin (SpigotMC, PaperMC, FoliaMC) published as `MCVas
 | `api` | Model records (`Capture`, `LogEntry`, `LogPlayer`, `LogMatch`, `WriteResult`), `ILogStore`, `IEmbeddingClient`, `ModelNames`. Published as `mclog-api`. | none |
 | `common` | `MCLogProvider` (the whole API), `LogService`, the SQLite, PostgreSQL and central stores, the OpenRouter embedding client, vectors, contents formatting. Published as `mclog-common`. | none |
 | `tools` | The MCAgents AI tools: [[mcagents-tools]]. | none |
-| `bukkit` | `MCLogLifecycle` (started by the plugin class on every server), event and packet capture, `/mclog` commands, config. | `spigot-api` |
-| `platforms:engine` | `plugin.yml` and `config.yml`; shades every module into the universal `MCLog` jar. Not published. | none |
+| `bukkit` | `MCLogLifecycle` (started by the plugin class on every server), event and packet capture, `/mclog` commands, config. Holds `plugin.yml` and `config.yml`, and builds the server jar. | `spigot-api` |
 
 Package roots under `io.github.mcvassago.mclog`:
 
@@ -39,7 +37,7 @@ Package roots under `io.github.mcvassago.mclog`:
 
 ## Resources
 
-- `platforms/engine/src/main/resources/` holds the only `plugin.yml` and `config.yml`.
+- `bukkit/src/main/resources/` holds the only `plugin.yml` and `config.yml`.
 - `plugin.yml` takes its version from `project-version` in `gradle.properties`: [[gradle-build]].
 - Human docs for configuration keys, capture, commands and AI tools are in `wiki/`.
 

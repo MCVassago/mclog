@@ -40,7 +40,7 @@ Outcome: A registered, permission-guarded `AgentTool`.
    `MCLogLifecycle` hands to MCAgents. A tool only MCLog's own agent uses
    gets a factory like `LogTools.writer` instead and is never registered.
 6. **Declare the node.** Add a new node, with its default, to the `permissions` section of
-   `platforms/engine/src/main/resources/plugin.yml`, and to the
+   `bukkit/src/main/resources/plugin.yml`, and to the
    `mcvassago.mclog.tool.*` children when it defaults to `true`.
 7. **Test.** Extend `LogToolsTest` (the expected list in
    `registersTheFourReadToolsInTheCategory` and the tool's own behaviour, using

@@ -37,7 +37,7 @@ Outcome: A new event listener registered in `EventListeners.create` that feeds `
 4. **Register it.** Add the listener to `EventListeners.create`. It is then switched by the
    existing `capture.events` key, so no new config key is needed.
 5. **Docs.** Add the type to the Bukkit events table in `wiki/capture.md`, and to the
-   `capture.events` comment in `platforms/engine/src/main/resources/config.yml`.
+   `capture.events` comment in `bukkit/src/main/resources/config.yml`.
 
 ## Verification
 

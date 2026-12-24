@@ -10,7 +10,7 @@ related:
 source-paths:
   - .github/workflows/publish.yml
   - .github/workflows/release.yml
-updated: 2026-12-05
+updated: 2026-12-24
 ---
 
 # Release Workflows
@@ -22,7 +22,7 @@ Both workflows are thin callers of the shared `MCEngine/actions` workflows at `m
 | File | Trigger | Does |
 |------|---------|------|
 | `.github/workflows/publish.yml` | A merged pull request from a `release/{version}` branch into `master`, or `workflow_dispatch` | Calls `publish.yml`: builds, tests, publishes the library modules and then tags `v{version}`. Skips when the tag exists |
-| `.github/workflows/release.yml` | A completed `Publish` run on `release/**` or `master`, or `workflow_dispatch` with an optional `tag` input | Calls `release.yml`: builds the engine jar `MCLog-{version}.jar` and attaches it to a GitHub release with the changelog as notes |
+| `.github/workflows/release.yml` | A completed `Publish` run on `release/**` or `master`, or `workflow_dispatch` with an optional `tag` input | Calls `release.yml`: builds the server jar `MCLog-{version}.jar` and attaches it to a GitHub release with the changelog as notes |
 
 ## Rules and Invariants
 
