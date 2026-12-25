@@ -1,7 +1,7 @@
 // Pure Java: no server type may appear here.
 dependencies {
     compileOnly project(':common')
-    compileOnly 'io.github.mcengine:plugin-libs-common:0.7.0'
+    compileOnly 'io.github.mcengine:mclibs-common:0.8.0'
 
     testImplementation 'org.xerial:sqlite-jdbc:3.55.0.0'
 }

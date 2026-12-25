@@ -24,6 +24,6 @@ Module contents are in [[module-layout]].
 - `api`, `common` and `tools` are pure Java. They never import a server type. ^pure-java-rule
 - Only `bukkit` compiles against a server API, the Spigot API. Threading differences between servers are behind the MCLibs `PlatformScheduler`.
 - `plugin.yml` has `depend: [MCLibs, MCAgents]`. MCMultiverse and MCRealm are `softdepend` only, for load order: [[0006-softdepend-on-multiverse-and-realm]].
-- MCLibs (`io.github.mcengine:plugin-libs-*`) is `compileOnly` and never shaded: the server loads it once for every plugin. `common` uses its central client, `tools` its agent contract, `bukkit` its scheduler and agent lookup: [[0007-shared-code-from-mclibs]].
+- MCLibs (`io.github.mcengine:mclibs-*`) is `compileOnly` and never shaded: the server loads it once for every plugin. `common` uses its central client, `tools` its agent contract, `bukkit` its scheduler and agent lookup: [[0007-shared-code-from-mclibs]].
 - No module names an MCAgents type. MCLog talks to the MCLibs `AgentService`, looked up on each use because it is gone while MCAgents is off.
 - Database drivers (HikariCP, PostgreSQL) come from MCLibs, which lists them in its `plugin.yml`. They are `compileOnly` here, never shaded.

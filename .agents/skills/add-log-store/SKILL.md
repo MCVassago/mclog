@@ -35,7 +35,7 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
 3. **Register it.** Add a case for the new `database.type` value to the `switch` in
    `bukkit/.../bukkit/LogStores.open`.
 4. **Add the driver.** A driver that MCLibs does not list yet goes into the `plugin.yml` of MCLibs
-   (`MCEngine/plugin-libs`) first, and MCLibs is released. Then add it as `compileOnly` in
+   (`MCEngine/mclibs`) first, and MCLibs is released. Then add it as `compileOnly` in
    `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here.
 5. **Add the config.** Add the type and its block under `database` in
    `bukkit/src/main/resources/config.yml`.
