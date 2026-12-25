@@ -38,7 +38,8 @@ final class PostgresSchema {
             statement.execute("CREATE TABLE IF NOT EXISTS logs ("
                     + "id BIGSERIAL PRIMARY KEY, "
                     + "contents TEXT NOT NULL, "
-                    + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+                    + "created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_logs_created_at ON logs (created_at)");
             statement.execute("CREATE TABLE IF NOT EXISTS log_embeddings ("
                     + "log_id BIGINT NOT NULL, "
                     + "model_name VARCHAR(255) NOT NULL, "

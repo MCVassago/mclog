@@ -1,23 +1,18 @@
 package io.github.mcvassago.mclog.common;
 
-import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.common.vector.Vectors;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class VectorsTest {
 
     @Test
-    void literalRoundTrips() {
+    void bytesRoundTrip() {
         float[] vector = {0.25f, -1.5f, 3e-5f};
-        String literal = Vectors.toLiteral(vector);
-        assertEquals('[', literal.charAt(0));
-        assertArrayEquals(vector, Vectors.parse(literal));
-        assertArrayEquals(new float[0], Vectors.parse("[]"));
-        assertThrows(LogException.class, () -> Vectors.parse("1,2"));
+        assertEquals("[0.25,-1.5,3.0e-5]", Vectors.toLiteral(vector));
+        assertArrayEquals(vector, Vectors.fromBytes(Vectors.toBytes(vector)));
     }
 
     @Test

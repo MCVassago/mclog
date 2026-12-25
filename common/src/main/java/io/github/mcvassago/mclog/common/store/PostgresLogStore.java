@@ -11,6 +11,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -175,6 +177,17 @@ public final class PostgresLogStore implements ILogStore {
             return LogRows.count(connection);
         } catch (SQLException e) {
             throw new LogException("Could not count the log: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public long prune(Instant before) {
+        try (Connection connection = connection();
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM logs WHERE created_at < ?")) {
+            statement.setTimestamp(1, Timestamp.from(before));
+            return statement.executeLargeUpdate();
+        } catch (SQLException e) {
+            throw new LogException("Could not delete old log entries: " + e.getMessage(), e);
         }
     }
 

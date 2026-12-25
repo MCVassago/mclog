@@ -6,6 +6,7 @@ import io.github.mcvassago.mclog.api.model.LogEntry;
 import io.github.mcvassago.mclog.api.model.LogMatch;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -104,6 +105,14 @@ public final class CentralLogStore implements ILogStore {
     @Override
     public long count() {
         return CentralJson.object(this.http.send("GET", "/logs/count", null, "count the log")).get("count").getAsLong();
+    }
+
+    @Override
+    public long prune(Instant before) {
+        JsonObject body = new JsonObject();
+        body.addProperty("before", before.toEpochMilli());
+        return CentralJson.object(this.http.send("POST", "/logs/prune", body, "delete old log entries"))
+                .get("deleted").getAsLong();
     }
 
     @Override

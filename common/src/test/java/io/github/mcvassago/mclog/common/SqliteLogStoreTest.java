@@ -56,4 +56,20 @@ class SqliteLogStoreTest {
             assertEquals(1.0, matches.get(0).similarity(), 1e-6);
         }
     }
+
+    @Test
+    void prunesOnlyOldEntriesWithTheirEmbeddings(@TempDir Path dir) {
+        try (SqliteLogStore store = new SqliteLogStore(dir.resolve("mclog.db"))) {
+            store.initialize();
+            for (int i = 0; i < 501; i++) {
+                store.insert("entry " + i);
+            }
+            store.insertEmbedding(1, "a/b", new float[]{1, 0});
+            assertEquals(0, store.prune(Instant.now().minusSeconds(3600)));
+            assertEquals(501, store.count());
+            assertEquals(501, store.prune(Instant.now().plusSeconds(3600)));
+            assertEquals(0, store.count());
+            assertTrue(store.search("a/b", new float[]{1, 0}, 5).isEmpty());
+        }
+    }
 }

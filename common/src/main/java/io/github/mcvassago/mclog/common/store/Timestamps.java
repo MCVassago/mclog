@@ -26,6 +26,16 @@ final class Timestamps {
     }
 
     /**
+     * Writes a time the way SQLite's {@code CURRENT_TIMESTAMP} does, so both compare as text.
+     *
+     * @param time The time.
+     * @return The text, in UTC.
+     */
+    static String sqlite(Instant time) {
+        return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.UTC).format(time);
+    }
+
+    /**
      * Reads a timestamp column.
      *
      * @param rs     The result set, on a row.

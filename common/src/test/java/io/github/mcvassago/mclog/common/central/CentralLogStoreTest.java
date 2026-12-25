@@ -107,4 +107,13 @@ class CentralLogStoreTest {
         IllegalStateException error = assertThrows(IllegalStateException.class, () -> store().count());
         assertEquals(true, error.getMessage().contains("HTTP 404"));
     }
+
+    @Test
+    @DisplayName("Deletes old entries through the prune route")
+    void prunes() {
+        answers.put("POST /api/mclog/logs/prune", "{\"deleted\":3}");
+
+        assertEquals(3, store().prune(Instant.ofEpochMilli(1_000)));
+        assertEquals("{\"before\":1000}", bodies.get("POST /api/mclog/logs/prune"));
+    }
 }
