@@ -25,15 +25,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class BatchWriterTest {
@@ -54,8 +59,8 @@ class BatchWriterTest {
         this.store.initialize();
         this.port = mock(LogToolPort.class);
         when(this.port.log()).thenReturn(new MCLogProvider(
-                new LogService(this.store, (model, token, input) -> new float[]{1, 0}), this.store,
-                () -> new EmbeddingTarget("a/embed", "key"), Runnable::run));
+                new LogService(this.store, (url, model, token, input) -> new float[]{1, 0}), this.store,
+                () -> new EmbeddingTarget("https://ai.test", "a/embed", "key"), Runnable::run));
     }
 
     @AfterEach
@@ -64,7 +69,11 @@ class BatchWriterTest {
     }
 
     private BatchWriter writer(AgentService service) {
-        return new BatchWriter(LogConfig.read(new YamlConfiguration()), () -> Optional.ofNullable(service), this.port,
+        return writer(service, new YamlConfiguration());
+    }
+
+    private BatchWriter writer(AgentService service, YamlConfiguration yaml) {
+        return new BatchWriter(LogConfig.read(yaml), () -> Optional.ofNullable(service), this.port,
                 () -> new AgentTarget("a/text", "key"), Logger.getAnonymousLogger());
     }
 
@@ -106,5 +115,60 @@ class BatchWriterTest {
         writer.write(CAPTURES);
         assertEquals(2, writer.plainEntries());
         assertEquals(4, this.store.count());
+    }
+
+    private static AgentService answering() {
+        AgentService service = mock(AgentService.class);
+        when(service.send(any())).thenReturn(CompletableFuture.completedFuture(new AgentReply("done", 1, 1, 2)));
+        return service;
+    }
+
+    @Test
+    void aSkippedCommandIsStillKeptInModeFilter() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("mode", "filter");
+        BatchWriter writer = writer(answering(), yaml);
+        writer.write(List.of(CAPTURES.get(0),
+                new Capture(3, Instant.now(), "event", "command", "Steve ran /op Alex", List.of())));
+        assertEquals(1, writer.skipped());
+        assertEquals(1, this.store.count());
+        assertTrue(this.store.recent(1).get(0).contents().contains("/op Alex"));
+    }
+
+    @Test
+    void capturesArePlainOnceTheHourlyLimitIsReached() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("queue.max_agent_batches_per_hour", 1);
+        AgentService service = answering();
+        BatchWriter writer = writer(service, yaml);
+        writer.write(CAPTURES);
+        writer.write(CAPTURES);
+        verify(service, times(1)).send(any());
+        assertEquals(4, this.store.count());
+    }
+
+    @Test
+    void aStopWritesTheBatchOfAnAgentThatStillWorks() throws Exception {
+        AgentService service = mock(AgentService.class);
+        CountDownLatch asked = new CountDownLatch(1);
+        when(service.send(any())).thenAnswer(call -> {
+            asked.countDown();
+            return new CompletableFuture<>();
+        });
+        BatchWriter writer = writer(service);
+        Thread worker = Thread.ofPlatform().start(() -> writer.write(CAPTURES));
+        assertTrue(asked.await(5, TimeUnit.SECONDS));
+        writer.hurry();
+        worker.join(5_000);
+        assertEquals(2, this.store.count());
+    }
+
+    @Test
+    void theHourlyBudgetRefills() {
+        AgentBudget budget = new AgentBudget(1);
+        long now = System.currentTimeMillis();
+        assertTrue(budget.take(now));
+        assertFalse(budget.take(now + 1_000));
+        assertTrue(budget.take(now + 3_600_000));
     }
 }

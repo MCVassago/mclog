@@ -1,15 +1,16 @@
 package io.github.mcvassago.mclog.bukkit.capture;
 
 import io.github.mcvassago.mclog.api.model.Capture;
-import io.github.mcvassago.mclog.api.model.WriteResult;
 import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.common.format.Contents;
 import io.github.mcvassago.mclog.tools.LogToolPort;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BooleanSupplier;
 
 /**
  * Writes captures into the log as plain entries, without the agent: what the
@@ -45,24 +46,31 @@ final class PlainEntryWriter {
     }
 
     /**
-     * Writes one plain entry per capture, stopping at the first that cannot
-     * be stored.
+     * Writes one plain entry per capture. After the first failed embedding the
+     * rest is stored without one, so an AI service that is down never holds up
+     * the log.
      *
      * @param captures The captures.
+     * @param hurry    True while MCLog stops: nothing is embedded then.
      */
-    void write(List<Capture> captures) {
+    void write(List<Capture> captures, BooleanSupplier hurry) {
         MCLogProvider log = this.port.log();
+        boolean embed = true;
         for (Capture capture : captures) {
             try {
                 // A batch worker thread, so waiting is fine and keeps the entries in order.
-                WriteResult result = log.write(Contents.plain(capture)).join();
+                if (embed && !hurry.getAsBoolean()) {
+                    Optional<String> error = log.write(Contents.plain(capture)).join().embeddingError();
+                    embed = error.isEmpty();
+                    error.ifPresent(why -> this.warnings.warn("embed",
+                            "MCLog stored entries without their embedding: " + why));
+                } else {
+                    log.store(Contents.plain(capture)).join();
+                }
                 this.written.incrementAndGet();
-                result.embeddingError().ifPresent(error -> this.warnings.warn("embed",
-                        "MCLog stored an entry without its embedding: " + error));
             } catch (CompletionException | RejectedExecutionException e) {
                 Throwable cause = (e.getCause() != null) ? e.getCause() : e;
                 this.warnings.warn("store", "MCLog could not store a log entry: " + cause.getMessage());
-                return;
             }
         }
     }

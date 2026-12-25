@@ -12,6 +12,11 @@ import java.util.Set;
 public final class CaptureUtils {
 
     /**
+     * Commands of MCAgents and MCBackpack that take a key or a password, whatever the config lists.
+     */
+    private static final Set<String> OWN_SECRETS = Set.of("agents", "mcagents", "bp", "backpack");
+
+    /**
      * Not instantiable.
      */
     private CaptureUtils() {
@@ -39,7 +44,7 @@ public final class CaptureUtils {
         String name = line.replaceFirst("^/", "").split(" ", 2)[0].toLowerCase(Locale.ROOT);
         int colon = name.indexOf(':');
         String bare = (colon >= 0) ? name.substring(colon + 1) : name;
-        if (redact.contains(bare) && line.contains(" ")) {
+        if ((redact.contains(bare) || OWN_SECRETS.contains(bare)) && line.contains(" ")) {
             return line.split(" ", 2)[0] + " [redacted]";
         }
         return line;

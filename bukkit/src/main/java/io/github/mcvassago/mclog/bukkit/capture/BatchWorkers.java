@@ -30,6 +30,16 @@ final class BatchWorkers {
     private final Consumer<List<Capture>> writer;
 
     /**
+     * Runs after every batch.
+     */
+    private final Runnable finished;
+
+    /**
+     * The most batches running and waiting.
+     */
+    private final int limit;
+
+    /**
      * The plugin logger.
      */
     private final Logger logger;
@@ -44,9 +54,13 @@ final class BatchWorkers {
      *
      * @param workers Batches written at the same time.
      * @param writer  Writes one batch; called on a worker thread.
+     * @param finished Runs after every batch, when there is room for another.
      * @param logger  The plugin logger.
      */
-    BatchWorkers(int workers, Consumer<List<Capture>> writer, Logger logger) {
+    BatchWorkers(int workers, Consumer<List<Capture>> writer, Runnable finished, Logger logger) {
+        this.finished = finished;
+        // One waiting batch per worker keeps every worker busy.
+        this.limit = workers * 2;
         this.writer = writer;
         this.logger = logger;
         this.pool = Executors.newFixedThreadPool(workers, DaemonThreads.named("MCLog-writer"));
@@ -72,6 +86,7 @@ final class BatchWorkers {
                             + " capture(s).", e);
                 } finally {
                     this.writing.decrementAndGet();
+                    this.finished.run();
                 }
             });
             return true;
@@ -79,6 +94,11 @@ final class BatchWorkers {
             this.writing.decrementAndGet();
             return false;
         }
+    }
+
+    /** {@return whether every worker is busy and has its next batch waiting} */
+    boolean full() {
+        return this.writing.get() >= this.limit;
     }
 
     /**

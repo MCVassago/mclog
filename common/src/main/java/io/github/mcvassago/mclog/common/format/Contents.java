@@ -7,11 +7,8 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Formatting rules every log entry follows.
@@ -35,34 +32,14 @@ public final class Contents {
     public static final int MAX_DETAILS = 1500;
 
     /**
+     * Line breaks and other control characters.
+     */
+    private static final Pattern UNPRINTABLE = Pattern.compile("[\\p{Cc}\\u2028\\u2029]+");
+
+    /**
      * Prevents instantiation: this class is a holder of static helpers.
      */
     private Contents() {
-    }
-
-    /**
-     * Makes sure an entry names every player, appending
-     * {@code Players: Name (uuid), ...} for any whose name or UUID is missing.
-     *
-     * @param contents The entry text.
-     * @param players  The players the entry is about.
-     * @return The text, unchanged when it already names everyone.
-     */
-    public static String withPlayers(String contents, Collection<LogPlayer> players) {
-        String text = (contents == null) ? "" : contents.strip();
-        String lower = text.toLowerCase(Locale.ROOT);
-        List<String> missing = new ArrayList<>();
-        for (LogPlayer player : unique(players)) {
-            boolean named = lower.contains(player.name().toLowerCase(Locale.ROOT));
-            boolean identified = lower.contains(player.uuid().toString().toLowerCase(Locale.ROOT));
-            if (!named || !identified) {
-                missing.add(player.label());
-            }
-        }
-        if (missing.isEmpty()) {
-            return text;
-        }
-        return text + (text.isEmpty() ? "" : "\n") + "Players: " + String.join(", ", missing);
     }
 
     /**
@@ -101,20 +78,29 @@ public final class Contents {
     }
 
     /**
-     * Drops repeated players, keeping the first of each UUID.
+     * Makes a captured text safe to store: no key in clear text, and one line,
+     * so a player cannot write a line that looks like another capture.
      *
-     * @param players The players; may be null.
-     * @return The players without repeats.
+     * @param details The captured text.
+     * @return The text to keep.
      */
-    public static List<LogPlayer> unique(Collection<LogPlayer> players) {
-        Map<UUID, LogPlayer> seen = new LinkedHashMap<>();
-        if (players != null) {
-            for (LogPlayer player : players) {
-                if (player != null && player.uuid() != null && player.name() != null) {
-                    seen.putIfAbsent(player.uuid(), player);
-                }
-            }
+    public static String clean(String details) {
+        return truncate(UNPRINTABLE.matcher(SecretMask.mask((details == null) ? "" : details)).replaceAll(" "));
+    }
+
+    /**
+     * Joins what the agent wrote with the captures it is about. The first line
+     * is the agent's; every line after it is raw evidence.
+     *
+     * @param summary  The agent's text.
+     * @param captures The captures it covers.
+     * @return The entry.
+     */
+    public static String withEvidence(String summary, Collection<Capture> captures) {
+        StringBuilder out = new StringBuilder("AI summary: ").append(clean(summary));
+        for (Capture capture : captures) {
+            out.append('\n').append(plain(capture));
         }
-        return new ArrayList<>(seen.values());
+        return out.toString();
     }
 }

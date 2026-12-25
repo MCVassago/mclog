@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,11 @@ public final class PacketDescriber {
      * @return The description.
      */
     static String describe(Object packet, UnaryOperator<String> redactor) {
+        String text = fields(packet, redactor);
+        return (text == null) ? redactor.apply(String.valueOf(packet)) : text;
+    }
+
+    private static String fields(Object packet, UnaryOperator<String> redactor) {
         List<String> parts = new ArrayList<>();
         for (Field field : FIELDS.computeIfAbsent(packet.getClass(), PacketDescriber::readable)) {
             try {
@@ -58,7 +64,7 @@ public final class PacketDescriber {
                 // A field that cannot be read is left out.
             }
         }
-        return parts.isEmpty() ? redactor.apply(String.valueOf(packet)) : String.join(", ", parts);
+        return parts.isEmpty() ? null : String.join(", ", parts);
     }
 
     /**
@@ -104,6 +110,9 @@ public final class PacketDescriber {
         if (value instanceof Number || value instanceof Boolean || value instanceof Enum<?> || value instanceof UUID) {
             return value.toString();
         }
+        if (value instanceof Object[] array) {
+            return text(Arrays.asList(array), redactor);
+        }
         if (value instanceof Collection<?> collection) {
             List<String> items = new ArrayList<>();
             for (Object item : collection) {
@@ -123,6 +132,7 @@ public final class PacketDescriber {
         } catch (ReflectiveOperationException | RuntimeException e) {
             // Not a component.
         }
-        return null;
+        // Such as the signed body of a chat packet. Records cannot hold themselves, so this ends.
+        return (value instanceof Record && isPacket(value)) ? fields(value, redactor) : null;
     }
 }

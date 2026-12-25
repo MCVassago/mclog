@@ -7,8 +7,10 @@ import io.github.mcvassago.mclog.bukkit.capture.CaptureUtils;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.netty.channel.Channel;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.mclogtest.ClientboundPlayerChatPacket;
 import net.minecraft.mclogtest.ClientboundSystemChatPacket;
 import net.minecraft.mclogtest.ServerboundChatCommandPacket;
+import net.minecraft.mclogtest.ServerboundSignUpdatePacket;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,10 +20,12 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.UnaryOperator;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -90,5 +94,27 @@ class NetworkCaptureTest {
         Capture second = captured.stream().filter(c -> "packet-out".equals(c.source())).findFirst().orElseThrow();
         assertEquals("ClientboundSystemChatPacket", second.type());
         assertEquals("content=login successful", second.details());
+    }
+
+    @Test
+    void readsTheTextOfSignsAndSignedChat() {
+        assertEquals("lines=[bad; word]", PacketDescriber.describe(
+                new ServerboundSignUpdatePacket(new String[]{"bad", "word"}), UnaryOperator.identity()));
+        assertEquals("body=content=hello", PacketDescriber.describe(
+                new ClientboundPlayerChatPacket(new ClientboundPlayerChatPacket.Body("hello")),
+                UnaryOperator.identity()));
+    }
+
+    @Test
+    void aFloodOfPacketsIsLimitedPerPlayer() {
+        AtomicLong nanos = new AtomicLong();
+        PacketRate rate = new PacketRate(nanos::get);
+        for (int i = 0; i < 20; i++) {
+            assertTrue(rate.take());
+        }
+        assertFalse(rate.take());
+        nanos.addAndGet(200_000_000L);
+        assertTrue(rate.take());
+        assertFalse(rate.take());
     }
 }

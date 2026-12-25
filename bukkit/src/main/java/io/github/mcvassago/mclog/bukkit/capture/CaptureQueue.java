@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -40,7 +41,7 @@ public final class CaptureQueue implements AutoCloseable {
     private final AtomicLong ids = new AtomicLong();
 
     /**
-     * Captures dropped because the queue was full.
+     * Captures dropped because the queue was full or a player sent too many packets.
      */
     private final AtomicLong dropped = new AtomicLong();
 
@@ -74,7 +75,7 @@ public final class CaptureQueue implements AutoCloseable {
         this.queue = new ArrayBlockingQueue<>(capacity);
         this.batchSize = batchSize;
         this.flusher = Executors.newSingleThreadScheduledExecutor(DaemonThreads.named("MCLog-flush"));
-        this.workers = new BatchWorkers(workers, writer, logger);
+        this.workers = new BatchWorkers(workers, writer, this::flushSoon, logger);
         this.flusher.scheduleWithFixedDelay(this::flushAll, flushSeconds, flushSeconds, TimeUnit.SECONDS);
     }
 
@@ -88,22 +89,41 @@ public final class CaptureQueue implements AutoCloseable {
      */
     public void offer(String source, String type, String details, List<LogPlayer> players) {
         Capture capture = new Capture(this.ids.incrementAndGet(), Instant.now(), source, type,
-                Contents.truncate(details), players);
+                Contents.clean(details), players);
         if (!this.queue.offer(capture)) {
-            this.dropped.incrementAndGet();
+            drop();
             return;
         }
         if (this.queue.size() >= this.batchSize) {
-            this.flusher.execute(this::flushFull);
+            flushSoon();
         }
     }
 
     /**
-     * Hands every full batch to the workers.
+     * Counts a capture that was not taken.
+     */
+    public void drop() {
+        this.dropped.incrementAndGet();
+    }
+
+    /**
+     * Cuts full batches on the flusher's thread.
+     */
+    private void flushSoon() {
+        try {
+            this.flusher.execute(this::flushFull);
+        } catch (RejectedExecutionException e) {
+            // The queue is closing; close() hands the rest over.
+        }
+    }
+
+    /**
+     * Hands every full batch to the workers, as long as they have room: what
+     * they cannot take stays in the bounded queue.
      */
     private void flushFull() {
         while (this.queue.size() >= this.batchSize) {
-            if (!submit()) {
+            if (this.workers.full() || !submit()) {
                 return;
             }
         }
@@ -114,7 +134,7 @@ public final class CaptureQueue implements AutoCloseable {
      */
     private void flushAll() {
         while (!this.queue.isEmpty()) {
-            if (!submit()) {
+            if (this.workers.full() || !submit()) {
                 return;
             }
         }
@@ -141,7 +161,7 @@ public final class CaptureQueue implements AutoCloseable {
     }
 
     /**
-     * Counts the captures dropped because the queue was full.
+     * Counts the dropped captures: the queue was full, or a player sent too many packets.
      *
      * @return The count since enable.
      */

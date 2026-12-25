@@ -3,7 +3,6 @@ package io.github.mcvassago.mclog.tools;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcvassago.mclog.api.model.Capture;
-import io.github.mcvassago.mclog.api.model.LogPlayer;
 import io.github.mcvassago.mclog.common.format.Contents;
 
 import java.util.ArrayList;
@@ -21,6 +20,11 @@ import java.util.concurrent.CompletableFuture;
  * the captures rather than from the agent.</p>
  */
 final class WriteLogContentsTool implements AgentTool {
+
+    /**
+     * The most captures one entry covers, so an entry stays below the size a store takes.
+     */
+    private static final int MAX_CAPTURES = 25;
 
     /**
      * The server side.
@@ -52,7 +56,8 @@ final class WriteLogContentsTool implements AgentTool {
     public String getDescription() {
         return "Writes one entry to the server's activity log. Write a clear, self-contained sentence or short "
                 + "paragraph about what happened, naming every involved player as 'Name (uuid)' exactly as the "
-                + "captures give them. List the capture numbers the entry covers. Call it once per entry.";
+                + "captures give them. List the capture numbers the entry covers, at most " + MAX_CAPTURES + ". The raw "
+                + "captures are stored below your text. Call it once per entry.";
     }
 
     @Override
@@ -88,17 +93,20 @@ final class WriteLogContentsTool implements AgentTool {
             if (ids.isEmpty()) {
                 return CompletableFuture.completedFuture("Error: List the capture numbers the entry covers.");
             }
-            List<LogPlayer> players = new ArrayList<>();
+            if (ids.size() > MAX_CAPTURES) {
+                return CompletableFuture.completedFuture("Error: One entry covers at most " + MAX_CAPTURES
+                        + " captures; write several entries.");
+            }
+            List<Capture> covered = new ArrayList<>();
             for (long id : ids) {
                 Capture capture = batch.capture(id).orElse(null);
                 if (capture == null) {
                     return CompletableFuture.completedFuture("Error: Capture " + id + " is not in batch '"
                             + batchId + "'.");
                 }
-                players.addAll(capture.players());
+                covered.add(capture);
             }
-            String text = Contents.withPlayers(contents, players);
-            return this.port.log().write(text).thenApply(result -> {
+            return this.port.log().write(Contents.withEvidence(contents, covered)).thenApply(result -> {
                 batch.markWritten(ids);
                 return "Written as log entry #" + result.entry().id()
                         + result.embeddingError().map(e -> " (not embedded: " + e + ")").orElse("") + ".";

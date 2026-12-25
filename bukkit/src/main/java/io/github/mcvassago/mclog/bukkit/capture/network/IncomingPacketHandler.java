@@ -46,6 +46,11 @@ public final class IncomingPacketHandler extends ChannelInboundHandlerAdapter {
     private final LogPlayer player;
 
     /**
+     * Limits what is captured.
+     */
+    private final PacketRate rate = new PacketRate();
+
+    /**
      * Builds the handler.
      *
      * @param queue  Where captures go.
@@ -79,6 +84,10 @@ public final class IncomingPacketHandler extends ChannelInboundHandlerAdapter {
             }
             String name = message.getClass().getSimpleName();
             if (!this.filter.matches(name)) {
+                return;
+            }
+            if (!this.rate.take()) {
+                this.queue.drop();
                 return;
             }
             // Only what a player typed as a command can hold a password;

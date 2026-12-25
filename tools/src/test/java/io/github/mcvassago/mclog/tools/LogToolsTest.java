@@ -34,7 +34,7 @@ class LogToolsTest {
     void setUp() {
         this.store = new SqliteLogStore(this.dir.resolve("mclog.db"));
         this.store.initialize();
-        this.port = new FakePort(new LogService(this.store, (model, token, input) ->
+        this.port = new FakePort(new LogService(this.store, (url, model, token, input) ->
                 input.contains("diamond") ? new float[]{0, 1} : new float[]{1, 0}), this.store);
         this.steve = this.port.add("Steve", true);
         this.alex = this.port.add("Alex", false);
@@ -94,6 +94,8 @@ class LogToolsTest {
 
         String contents = this.store.recent(1).get(0).contents();
         assertTrue(contents.contains(this.alex.label()), contents);
+        assertTrue(contents.startsWith("AI summary: Alex mined diamond ore."), contents);
+        assertTrue(contents.endsWith("diamond ore"), contents);
 
         String found = tool("get_log_contents").execute(Map.of("query", "diamond", "player", "Alex"), ToolCaller.SERVER).join();
         assertTrue(found.contains("Alex mined diamond ore."), found);
