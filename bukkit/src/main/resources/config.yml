@@ -6,14 +6,16 @@
 
 # Log capture mode
 # all - Capture and use agent to write all events to DB
-# filter - Use agent to evaluate and only write important events to DB
+# filter - Use agent to evaluate and only write important events to DB. Commands, kicks and
+#          game mode changes are always written, and so is every capture the agent did not judge.
+# In both modes an entry of the agent also holds the raw captures it is about.
 mode: all
 
 # -----------------------------------------------------------------------------
 #  AI agent
 # -----------------------------------------------------------------------------
 #  The OpenRouter API key and the model per modality MCLog's agent runs on:
-#  'token' is the key, and text, image, video, speech, decisions, embeddings,
+#  'token' is the key (of the service 'openrouter.url' of MCAgents names), and text, image, video, speech, decisions, embeddings,
 #  rerank, transcription and audio each name a model. MCLog writes entries
 #  with 'text' in mode 'all' and with 'decisions' in mode 'filter', and embeds
 #  them with 'embeddings'.
@@ -47,6 +49,9 @@ database:
   # server's log in one place and runs the vector search. It is also what the
   # central server's own agent searches for MCAgents' ask_global.
   type: sqlite
+  # Days an entry is kept. Older ones are deleted once a day. 0 keeps everything.
+  # On a shared database (central, postgresql) the lowest value of all servers counts.
+  retention_days: 30
   sqlite:
     file: mclog.db
   postgresql:
@@ -55,6 +60,8 @@ database:
     database: mclog
     username: mclog
     password: ""
+    # false: encrypted when the server can. true: also refuse a server without a valid
+    # certificate. Use true when the database is on another machine.
     ssl: false
     pool_size: 4
 
@@ -62,9 +69,11 @@ database:
 # "central". Every game server on the network, and every plugin on it, points
 # at the same deployment.
 central_server:
-  # Base URL of the central server (no trailing slash)
+  # Base URL of the central server (no trailing slash). It must be https, except to this machine.
   url: "https://api.server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # Recommended: a key the central server issued (mcc_...), one per game server, with the
+  # scope mclog. It signs each request and is never sent. The master key
+  # (MCCENTRAL_SERVER_API_KEY) works too.
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 120
@@ -81,24 +90,32 @@ queue:
   workers: 2
   # The longest one batch may take, agent included, in seconds.
   timeout_seconds: 120
+  # The most batches the agent writes in one hour, so a flood cannot spend your API key
+  # without limit. Above it, captures are written as plain entries. 0 never uses the agent.
+  max_agent_batches_per_hour: 120
 
 capture:
   # Bukkit events: join, quit, kick, chat, commands, deaths, game mode and
   # world changes.
   events: true
-  # Commands whose arguments are never logged, such as login passwords.
-  redact_commands: [login, l, register, reg, changepassword, changepass, cp]
+  # Commands whose arguments are never logged, such as login passwords. The commands
+  # of MCAgents and MCBackpack (agents, mcagents, bp, backpack) always count.
+  redact_commands: [login, l, log, register, reg, unregister, changepassword, changepass, cp, passwd, password, 2fa, totp, pin, email]
   packets:
     # Capture network packets, in both directions. A packet's name is matched
     # against 'include' (any part of the name, ignoring case); an empty list
-    # matches everything. 'exclude' always wins.
+    # matches everything. 'exclude' always wins. At most 5 packets a second are kept per
+    # player and direction (20 at once).
     enabled: true
-    # Client to server: what players type and submit.
+    # Client to server: what players submit. Chat and commands are captured as events. Do
+    # not add Chat or Command here: a packet also holds what a plugin cancelled to keep it
+    # private, such as a password typed in chat.
     incoming:
-      include: [Chat, Command, SignUpdate, EditBook, RenameItem]
+      include: [SignUpdate, EditBook, RenameItem]
       exclude: [ChatAck, ChatSessionUpdate, CommandSuggestion]
     # Server to client: what the server and other plugins send players,
-    # including messages that never pass through a Bukkit event.
+    # including messages that never pass through a Bukkit event. Adding SystemChat or
+    # PlayerChat logs a broadcast once per online player, and private answers of the AI.
     outgoing:
-      include: [SystemChat, PlayerChat, DisguisedChat, SetTitleText, SetSubtitleText, Disconnect, OpenScreen]
+      include: [SetTitleText, SetSubtitleText, Disconnect, OpenScreen]
       exclude: []

@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
  * @param mode           How the agent treats captures.
  * @param agents         The {@code agents} block.
  * @param databaseType   {@code sqlite}, {@code postgresql} or {@code central}.
+ * @param retentionDays  How many days an entry is kept; 0 keeps everything.
  * @param sqliteFile     The SQLite file, relative to the plugin folder.
  * @param postgres       The PostgreSQL connection.
  * @param central        The central server, used when {@code databaseType} is {@code central}.
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
  * @param incoming       The client-to-server packet filter.
  * @param outgoing       The server-to-client packet filter.
  */
-public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, String sqliteFile,
+public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, int retentionDays, String sqliteFile,
                         PostgresSettings postgres, CentralSettings central, QueueSettings queue, boolean events, Set<String> redactCommands,
                         boolean packets, PacketFilter incoming, PacketFilter outgoing) {
 
@@ -54,7 +55,7 @@ public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, S
      * The top-level {@code central_server} block, the same in every plugin on the network.
      *
      * @param url            The central server's base URL.
-     * @param token          The Bearer token matching its {@code MCCENTRAL_SERVER_API_KEY}.
+     * @param token          The issued key of this game server, or the master key.
      * @param timeoutSeconds How long one request may take.
      */
     public record CentralSettings(String url, String token, int timeoutSeconds) {
@@ -68,8 +69,10 @@ public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, S
      * @param flushSeconds   The longest a capture waits for its batch.
      * @param workers        Batches written at the same time.
      * @param timeoutSeconds The longest one batch may take.
+     * @param maxAgentBatchesPerHour The most batches the agent is asked to write in one hour.
      */
-    public record QueueSettings(int capacity, int batchSize, int flushSeconds, int workers, int timeoutSeconds) {
+    public record QueueSettings(int capacity, int batchSize, int flushSeconds, int workers, int timeoutSeconds,
+                                int maxAgentBatchesPerHour) {
     }
 
     /**
@@ -96,7 +99,8 @@ public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, S
                 clamp(config.getInt("queue.batch_size", 25), 1, 100),
                 clamp(config.getInt("queue.flush_seconds", 10), 1, 3600),
                 clamp(config.getInt("queue.workers", 2), 1, 16),
-                clamp(config.getInt("queue.timeout_seconds", 120), 10, 3600));
+                clamp(config.getInt("queue.timeout_seconds", 120), 10, 3600),
+                clamp(config.getInt("queue.max_agent_batches_per_hour", 120), 0, 100_000));
         Set<String> redact = config.getStringList("capture.redact_commands").stream()
                 .map(command -> command.strip().toLowerCase(Locale.ROOT).replaceFirst("^/", ""))
                 .filter(command -> !command.isEmpty())
@@ -105,6 +109,7 @@ public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, S
                 Mode.parse(config.getString("mode", "all")),
                 AgentsConfig.read(config),
                 config.getString("database.type", "sqlite").strip().toLowerCase(Locale.ROOT),
+                clamp(config.getInt("database.retention_days", 30), 0, 36_500),
                 config.getString("database.sqlite.file", "mclog.db"),
                 postgres,
                 central,

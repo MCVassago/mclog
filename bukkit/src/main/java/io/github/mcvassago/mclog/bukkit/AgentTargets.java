@@ -33,7 +33,8 @@ final class AgentTargets {
     }
 
     /**
-     * Resolves the embedding model and key.
+     * Resolves the embedding service, model and key. The service is the one
+     * MCAgents is set to, so the key and the log never reach another one.
      *
      * @param agents The {@code agents} block.
      * @param service The running agent service, if any.
@@ -44,7 +45,7 @@ final class AgentTargets {
         if (model.isBlank() || FREE_ROUTER.equals(model)) {
             model = ModelNames.DEFAULT_EMBEDDING_MODEL;
         }
-        return new EmbeddingTarget(model, token(agents, service));
+        return new EmbeddingTarget(service.map(AgentService::url).orElse(""), model, token(agents, service));
     }
 
     /**

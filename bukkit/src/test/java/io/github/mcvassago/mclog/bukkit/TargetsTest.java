@@ -52,4 +52,13 @@ class TargetsTest {
         assertFalse(AgentTargets.agent(config, global(Map.of(Modality.TEXT, "a/text"),
                 "openrouter_api_key")).usable());
     }
+
+    @Test
+    void embeddingsGoToTheServiceOfMCAgents() {
+        AgentService service = global(Map.of(), "k").orElseThrow();
+        when(service.url()).thenReturn("https://ai.example/v1/");
+        AgentsSettings agents = new AgentsSettings("global", Map.of());
+        assertEquals("https://ai.example/v1", AgentTargets.embedding(agents, Optional.of(service)).url());
+        assertEquals("", AgentTargets.embedding(agents, Optional.empty()).url());
+    }
 }
