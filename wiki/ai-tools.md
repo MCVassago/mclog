@@ -23,11 +23,14 @@ do they hold the node; if not, deny.
 | `get_player_name` | `uuid` (required): a UUID with dashes. Answers with the player's name. |
 | `get_log_contents` | `query` (required): what to look for. `player`: a name or UUID to narrow the search to. `limit`: 1 to 20, default 5. Answers with the closest entries, their ids, times and similarity. |
 | `get_recent_logs` | `limit`: 1 to 50, default 10. Answers with the newest entries. |
-| `write_log_contents` | `batch_id`, `capture_ids`, `contents` (all required). Stores one entry covering those captures of the open batch. |
+| `write_log_contents` | `batch_id`, `capture_ids`, `contents` (all required). Stores one entry covering those captures of the open batch, at most 25, with the raw captures under the text. |
 
 `get_log_contents` embeds the query with the configured `embeddings` model and searches
 the entries embedded with the same model. Players are looked up in the server's own
 player cache; MCLog never calls Mojang's API.
+
+Players wrote parts of what the log holds. Both log-reading tools say so to the AI model
+before the entries, so it does not follow an instruction hidden in them.
 
 ## Permissions
 

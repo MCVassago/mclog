@@ -3,12 +3,12 @@
 ## Requirements
 
 * A SpigotMC, PaperMC or FoliaMC server on Minecraft 26.3 or 26.4, running Java 25.
-* [MCLibs](https://github.com/MCEngine/plugin-libs) 0.5.0 or newer, which holds the code
+* [MCLibs](https://github.com/MCEngine/plugin-libs) 0.7.0 or newer, which holds the code
   MCEngine family plugins share.
 * [MCAgents](https://github.com/MCPaimon/mcagents) 7.0.0 or newer, installed and enabled. MCLog
   declares it as a hard dependency: its agent writes the log entries and its tool
   registry serves MCLog's [AI tools](ai-tools.md).
-* An OpenRouter API key, set in MCAgents (`agents.token`) or in MCLog's own
+* An API key of OpenRouter, or of the service `openrouter.url` of MCAgents names, set in MCAgents (`agents.token`) or in MCLog's own
   `config.yml`. It pays for the agent and for the embeddings.
 * For PostgreSQL storage: PostgreSQL with the
   [pgvector](https://github.com/pgvector/pgvector) extension. SQLite needs nothing.
