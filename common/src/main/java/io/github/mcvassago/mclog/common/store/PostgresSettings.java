@@ -1,5 +1,7 @@
 package io.github.mcvassago.mclog.common.store;
 
+import io.github.mcengine.mclibs.common.MCLibsProvider;
+
 /**
  * Where the PostgreSQL log lives.
  *
@@ -10,7 +12,7 @@ package io.github.mcvassago.mclog.common.store;
  * @param database The database name.
  * @param username The user.
  * @param password The password.
- * @param ssl      True to require TLS.
+ * @param ssl      True to refuse a server without a valid certificate; false encrypts when the server can.
  * @param poolSize The most connections kept open.
  */
 public record PostgresSettings(String host, int port, String database, String username, String password,
@@ -22,7 +24,7 @@ public record PostgresSettings(String host, int port, String database, String us
      * @return The URL, without credentials.
      */
     public String jdbcUrl() {
-        return "jdbc:postgresql://" + this.host + ":" + this.port + "/" + this.database + (this.ssl ? "?sslmode=require" : "");
+        return MCLibsProvider.postgresqlUrl(this.host, this.port, this.database, this.ssl);
     }
 
     /**

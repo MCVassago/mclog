@@ -1,6 +1,7 @@
 package io.github.mcvassago.mclog.common.service;
 
 import io.github.mcvassago.mclog.api.LogException;
+import io.github.mcvassago.mclog.api.ModelNames;
 import io.github.mcvassago.mclog.api.embedding.IEmbeddingClient;
 import io.github.mcvassago.mclog.api.model.LogEntry;
 import io.github.mcvassago.mclog.api.model.LogMatch;
@@ -9,6 +10,7 @@ import io.github.mcvassago.mclog.api.storage.ILogStore;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * Writes and searches the log: every entry is stored, then embedded, and every
@@ -19,6 +21,11 @@ import java.util.Optional;
  * background thread.</p>
  */
 public final class LogService {
+
+    /**
+     * The most text one embedding covers: models refuse more than about 8,000 tokens.
+     */
+    private static final int MAX_EMBEDDED = 16_000;
 
     /**
      * The database.
@@ -42,28 +49,41 @@ public final class LogService {
     }
 
     /**
-     * Stores an entry and its embedding.
-     *
-     * <p>The entry is kept even when the embedding fails, so nothing captured is
-     * lost to an embedding outage; such an entry is found by
-     * {@link ILogStore#recent(int)} but not by a vector search.</p>
+     * Stores an entry without an embedding, for when there is no time to wait for one.
      *
      * @param contents The entry's text.
-     * @param target   The embedding model and key.
-     * @return The stored entry and, when embedding failed, why.
-     * @throws LogException When the entry itself cannot be stored.
+     * @return The stored entry.
+     * @throws LogException When the entry cannot be stored.
      */
-    public WriteResult write(String contents, EmbeddingTarget target) {
+    public LogEntry store(String contents) {
         if (contents == null || contents.isBlank()) {
             throw new LogException("A log entry needs contents.");
         }
-        LogEntry entry = this.store.insert(contents.strip());
+        return this.store.insert(contents.strip());
+    }
+
+    /**
+     * Stores an entry and its embedding.
+     *
+     * <p>The entry is stored first and kept whatever goes wrong with the
+     * embedding, so nothing captured is lost to an outage or a wrong model
+     * name; such an entry is found by {@link ILogStore#recent(int)} but not by
+     * a vector search.</p>
+     *
+     * @param contents The entry's text.
+     * @param target   Resolves the embedding service, model and key.
+     * @return The stored entry and, when embedding failed, why.
+     * @throws LogException When the entry itself cannot be stored.
+     */
+    public WriteResult write(String contents, Supplier<EmbeddingTarget> target) {
+        LogEntry entry = store(contents);
         try {
-            float[] vector = this.embeddings.embed(target.model(), target.token(), entry.contents());
-            this.store.insertEmbedding(entry.id(), target.model(), vector);
+            EmbeddingTarget to = target.get();
+            String model = ModelNames.normalize(to.model());
+            this.store.insertEmbedding(entry.id(), model, embed(to, model, entry.contents()));
             return new WriteResult(entry, Optional.empty());
-        } catch (LogException e) {
-            return new WriteResult(entry, Optional.of(e.getMessage()));
+        } catch (RuntimeException e) {
+            return new WriteResult(entry, Optional.of(String.valueOf(e.getMessage())));
         }
     }
 
@@ -72,8 +92,8 @@ public final class LogService {
      *
      * @param query  What to look for, such as a player's name or UUID and what
      *               they did.
-     * @param target The embedding model and key; the model must be the one the
-     *               entries were embedded with.
+     * @param target The embedding service, model and key; the model must be the
+     *               one the entries were embedded with.
      * @param limit  The most matches.
      * @return The matches, closest first.
      * @throws LogException When the query cannot be embedded or the search fails.
@@ -82,7 +102,12 @@ public final class LogService {
         if (query == null || query.isBlank()) {
             throw new LogException("A search needs a query.");
         }
-        float[] vector = this.embeddings.embed(target.model(), target.token(), query.strip());
-        return this.store.search(target.model(), vector, limit);
+        String model = ModelNames.normalize(target.model());
+        return this.store.search(model, embed(target, model, query.strip()), limit);
+    }
+
+    private float[] embed(EmbeddingTarget target, String model, String text) {
+        String input = (text.length() > MAX_EMBEDDED) ? text.substring(0, MAX_EMBEDDED) : text;
+        return this.embeddings.embed(target.url(), model, target.token(), input);
     }
 }

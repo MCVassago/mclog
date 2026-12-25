@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.BooleanSupplier;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -48,10 +48,10 @@ public final class MCLogCommand implements TabExecutor {
      * @param reload   Rereads {@code config.yml}.
      */
     public MCLogCommand(JavaPlugin plugin, PlatformScheduler scheduler, Supplier<MCLogRuntime> runtime,
-                        BooleanSupplier reload) {
+                        Supplier<CompletableFuture<Boolean>> reload) {
         CommandContext context = new CommandContext(plugin, scheduler, runtime);
         List<SubCommand> listed = List.of(new StatusCommand(context), new SearchCommand(context),
-                new RecentCommand(context), new ReloadCommand(reload));
+                new RecentCommand(context), new ReloadCommand(context, reload));
         this.help = new HelpCommand(listed);
         this.subcommands = Stream.concat(Stream.of(this.help), listed.stream()).toList();
     }

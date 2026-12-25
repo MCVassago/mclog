@@ -27,7 +27,7 @@ final class FakePort implements LogToolPort {
 
     FakePort(LogService logs, ILogStore store) {
         this.log = new MCLogProvider(logs, store,
-                () -> new EmbeddingTarget("openai/text-embedding-3-small", "key"), Runnable::run);
+                () -> new EmbeddingTarget("https://ai.test", "openai/text-embedding-3-small", "key"), Runnable::run);
     }
 
     LogPlayer add(String name, boolean isOnline) {

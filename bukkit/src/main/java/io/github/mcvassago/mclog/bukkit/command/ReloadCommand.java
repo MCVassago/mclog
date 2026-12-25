@@ -5,7 +5,8 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.util.List;
-import java.util.function.BooleanSupplier;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /**
  * {@code /mclog reload}: rereads {@code config.yml} and rebuilds the runtime.
@@ -13,17 +14,21 @@ import java.util.function.BooleanSupplier;
 @SuppressWarnings("deprecation")
 final class ReloadCommand implements SubCommand {
 
+    private final CommandContext context;
+
     /**
      * Rereads {@code config.yml}; true when the new settings are in use.
      */
-    private final BooleanSupplier reload;
+    private final Supplier<CompletableFuture<Boolean>> reload;
 
     /**
      * Builds the subcommand.
      *
+     * @param context What every subcommand shares.
      * @param reload Rereads {@code config.yml}.
      */
-    ReloadCommand(BooleanSupplier reload) {
+    ReloadCommand(CommandContext context, Supplier<CompletableFuture<Boolean>> reload) {
+        this.context = context;
         this.reload = reload;
     }
 
@@ -47,8 +52,8 @@ final class ReloadCommand implements SubCommand {
         if (!CommandContext.allowed(sender, Permissions.RELOAD)) {
             return;
         }
-        sender.sendMessage(this.reload.getAsBoolean()
+        this.reload.get().thenAccept(done -> this.context.reply(sender, List.of(done
                 ? ChatColor.GREEN + "MCLog reloaded config.yml."
-                : ChatColor.RED + "MCLog could not reload config.yml; see the console.");
+                : ChatColor.RED + "MCLog could not reload config.yml; see the console.")));
     }
 }

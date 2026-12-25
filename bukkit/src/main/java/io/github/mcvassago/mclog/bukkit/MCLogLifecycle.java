@@ -14,6 +14,8 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -35,6 +37,13 @@ final class MCLogLifecycle {
     private volatile MCLogRuntime runtime;
 
     /**
+     * The runtime a reload is opening or closing; null otherwise.
+     */
+    private volatile MCLogRuntime spare;
+
+    private final AtomicBoolean reloading = new AtomicBoolean();
+
+    /**
      * @param plugin The plugin this starts and stops.
      */
     MCLogLifecycle(JavaPlugin plugin) {
@@ -51,9 +60,11 @@ final class MCLogLifecycle {
         this.scheduler = PlatformSchedulers.create(plugin);
         try {
             this.runtime = new MCLogRuntime(plugin, this.scheduler, LogConfig.read(plugin.getConfig()));
+            this.runtime.startCapture();
             registerProvider(this.runtime);
         } catch (RuntimeException e) {
-            logger.log(Level.SEVERE, "MCLog could not open its database; fix config.yml and run /mclog reload.", e);
+            logger.log(Level.SEVERE, "MCLog could not open its database: " + e.getMessage()
+                    + " Fix config.yml and run /mclog reload.", e);
         }
 
         registerCommand();
@@ -67,27 +78,68 @@ final class MCLogLifecycle {
     }
 
     /**
-     * Rereads {@code config.yml} and rebuilds the runtime. The old runtime
-     * writes what it holds and closes first.
+     * Rereads {@code config.yml}. The new runtime opens beside the old one and
+     * takes over in one step, so no event is missed and no server thread waits.
+     * When it cannot open, the old one keeps running.
      *
-     * @return True when the new settings are in use.
+     * @return A future holding whether the new settings are in use.
      */
-    public synchronized boolean reloadRuntime() {
+    CompletableFuture<Boolean> reloadRuntime() {
+        CompletableFuture<Boolean> done = new CompletableFuture<>();
+        if (!this.reloading.compareAndSet(false, true)) {
+            plugin.getLogger().warning("MCLog is still busy with the last reload.");
+            done.complete(false);
+            return done;
+        }
         try {
             plugin.reloadConfig();
             LogConfig config = LogConfig.read(plugin.getConfig());
-            MCLogRuntime old = this.runtime;
-            this.runtime = null;
-            plugin.getServer().getServicesManager().unregisterAll(plugin);
-            if (old != null) {
-                old.close();
-            }
-            this.runtime = new MCLogRuntime(plugin, this.scheduler, config);
-            registerProvider(this.runtime);
-            return true;
+            this.scheduler.runAsync(() -> openNext(config, done));
         } catch (RuntimeException e) {
-            plugin.getLogger().log(Level.SEVERE, "Could not reload config.yml.", e);
-            return false;
+            reloadFailed(e, done);
+        }
+        return done;
+    }
+
+    private void openNext(LogConfig config, CompletableFuture<Boolean> done) {
+        try {
+            MCLogRuntime next = new MCLogRuntime(plugin, this.scheduler, config);
+            this.spare = next;
+            this.scheduler.runGlobal(() -> takeOver(next, done));
+        } catch (RuntimeException e) {
+            closeSpare();
+            reloadFailed(e, done);
+        }
+    }
+
+    private void takeOver(MCLogRuntime next, CompletableFuture<Boolean> done) {
+        MCLogRuntime old = this.runtime;
+        if (old != null) {
+            old.stopCapture();
+        }
+        next.startCapture();
+        this.runtime = next;
+        this.spare = old;
+        plugin.getServer().getServicesManager().unregisterAll(plugin);
+        registerProvider(next);
+        done.complete(true);
+        this.scheduler.runAsync(() -> {
+            closeSpare();
+            this.reloading.set(false);
+        });
+    }
+
+    private void reloadFailed(RuntimeException e, CompletableFuture<Boolean> done) {
+        this.reloading.set(false);
+        plugin.getLogger().log(Level.SEVERE, "MCLog could not use the new config.yml: " + e.getMessage(), e);
+        done.complete(false);
+    }
+
+    private void closeSpare() {
+        MCLogRuntime other = this.spare;
+        if (other != null) {
+            other.close();
+            this.spare = null;
         }
     }
 
@@ -139,8 +191,11 @@ final class MCLogLifecycle {
         this.runtime = null;
         plugin.getServer().getServicesManager().unregisterAll(plugin);
         if (current != null) {
+            current.stopCapture();
             current.close();
         }
+        // A reload that is still opening or closing one.
+        closeSpare();
         plugin.getLogger().info("MCLog has been disabled.");
     }
 }

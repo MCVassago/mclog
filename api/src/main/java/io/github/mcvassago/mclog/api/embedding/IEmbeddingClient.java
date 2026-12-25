@@ -11,10 +11,11 @@ public interface IEmbeddingClient {
     /**
      * Embeds one text.
      *
+     * @param url   The base address of the service, such as {@code https://openrouter.ai/api/v1}.
      * @param model The embedding model, {@code {platform}/{model}}.
      * @param token The API key the call spends.
      * @param input The text.
      * @return The vector.
      */
-    float[] embed(String model, String token, String input);
+    float[] embed(String url, String model, String token, String input);
 }

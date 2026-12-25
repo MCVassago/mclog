@@ -66,4 +66,35 @@ class CaptureTest {
         assertEquals(5, queue.dropped());
         queue.close(1);
     }
+
+    @Test
+    void commandsThatTakeAKeyAreAlwaysRedacted() {
+        assertEquals("/agents [redacted]", CaptureUtils.redact("/agents token set sk-x", Set.of()));
+        assertEquals("/bp [redacted]", CaptureUtils.redact("/bp setpwd secret", Set.of()));
+    }
+
+    @Test
+    void busyWorkersLeaveTheRestInTheBoundedQueue() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+        CaptureQueue queue = new CaptureQueue(10, 1, 3600, 1, batch -> {
+            try {
+                release.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }, Logger.getAnonymousLogger());
+        for (int i = 0; i < 200; i++) {
+            queue.offer("event", "chat", "x", List.of());
+            Thread.sleep(1);
+        }
+        assertEquals(2, queue.writing());
+        assertEquals(10, queue.waiting());
+        assertEquals(188, queue.dropped());
+        release.countDown();
+        for (int i = 0; i < 500 && queue.waiting() > 0; i++) {
+            Thread.sleep(10);
+        }
+        assertEquals(0, queue.waiting());
+        queue.close(5);
+    }
 }

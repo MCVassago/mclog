@@ -94,7 +94,7 @@ final class GetRecentLogsTool implements AgentTool {
         if (entries.isEmpty()) {
             return "The log is empty.";
         }
-        StringBuilder out = new StringBuilder("Newest log entries:");
+        StringBuilder out = new StringBuilder("Newest log entries. " + LogTools.UNTRUSTED);
         for (LogEntry entry : entries) {
             out.append("\n#").append(entry.id()).append(" [").append(entry.createdAt()).append("]\n")
                     .append(entry.contents());

@@ -37,7 +37,7 @@ public final class MCLogProvider {
     /**
      * @param logs      Writes and searches entries with their embeddings.
      * @param store     The log database.
-     * @param embedding The embedding model and key, asked at every write and search.
+     * @param embedding The embedding service, model and key, asked at every write and search.
      * @param runner    The threads the database work runs on.
      */
     public MCLogProvider(LogService logs, ILogStore store, Supplier<EmbeddingTarget> embedding, Executor runner) {
@@ -57,7 +57,19 @@ public final class MCLogProvider {
      *         be stored.
      */
     public CompletableFuture<WriteResult> write(String contents) {
-        return CompletableFuture.supplyAsync(() -> logs.write(contents, embedding.get()), runner);
+        return CompletableFuture.supplyAsync(() -> logs.write(contents, embedding), runner);
+    }
+
+    /**
+     * Stores one entry without an embedding, so it needs no AI service. {@link #recent} shows it,
+     * {@link #search} never finds it.
+     *
+     * @param contents The entry's text; surrounding space is removed.
+     * @return A future holding the stored entry. It fails when the text is null or blank, or the
+     *         entry could not be stored.
+     */
+    public CompletableFuture<LogEntry> store(String contents) {
+        return CompletableFuture.supplyAsync(() -> logs.store(contents), runner);
     }
 
     /**
@@ -104,7 +116,7 @@ public final class MCLogProvider {
     /**
      * Names the model entries are embedded and searched with now. Never blocks.
      *
-     * @return The model, as {@code {platform}/{model}}.
+     * @return The model as configured, which should be {@code {platform}/{model}}.
      */
     public String embeddingModel() {
         return embedding.get().model();

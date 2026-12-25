@@ -3,6 +3,7 @@ package io.github.mcvassago.mclog.api.storage;
 import io.github.mcvassago.mclog.api.model.LogEntry;
 import io.github.mcvassago.mclog.api.model.LogMatch;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -80,6 +81,14 @@ public interface ILogStore extends AutoCloseable {
      * @return The number of rows in {@code logs}.
      */
     long count();
+
+    /**
+     * Deletes old entries with their embeddings.
+     *
+     * @param before Every entry stored before this time is deleted.
+     * @return How many entries were deleted.
+     */
+    long prune(Instant before);
 
     /**
      * Releases the connections; the store is not used afterwards.

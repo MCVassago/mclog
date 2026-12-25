@@ -15,22 +15,17 @@ import java.util.Map;
 import java.util.concurrent.CompletionException;
 
 /**
- * Embeddings from OpenRouter's {@code POST /api/v1/embeddings}, the endpoint
- * MCAgents' platform already routes every other modality through.
+ * Embeddings from {@code POST {url}/embeddings} of OpenRouter, or of the
+ * OpenRouter compatible service MCAgents is set to.
  *
  * <pre>
  * request:  {"model": "openai/text-embedding-3-small", "input": "..."}
  * response: {"data": [{"embedding": [0.1, ...]}], ...}
  * </pre>
  *
- * <p>The key is sent as a bearer token to OpenRouter only and never logged.</p>
+ * <p>The key is sent as a bearer token to that service only and never logged.</p>
  */
 public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
-
-    /**
-     * OpenRouter's API base.
-     */
-    public static final String DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
 
     /**
      * The longest error body quoted back.
@@ -43,27 +38,26 @@ public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
     private final HttpTransport http;
 
     /**
-     * The API base, without a trailing slash.
-     */
-    private final String baseUrl;
-
-    /**
      * Builds the client.
      *
-     * @param http    Sends the request.
-     * @param baseUrl The API base; blank for OpenRouter's.
+     * @param http Sends the request.
      */
-    public OpenRouterEmbeddingClient(HttpTransport http, String baseUrl) {
+    public OpenRouterEmbeddingClient(HttpTransport http) {
         this.http = http;
-        String base = (baseUrl == null || baseUrl.isBlank()) ? DEFAULT_BASE_URL : baseUrl.strip();
-        this.baseUrl = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
     }
 
     @Override
-    public float[] embed(String model, String token, String input) {
+    public float[] embed(String url, String model, String token, String input) {
         if (token == null || token.isBlank()) {
             throw new LogException("No OpenRouter key is configured for embeddings: set agents.token here or in "
                     + "MCAgents' config.yml.");
+        }
+        if (url == null || url.isBlank()) {
+            throw new LogException("MCAgents is not running, so the service for embeddings is not known.");
+        }
+        // The JDK's own message for a bad header quotes the key.
+        if (!token.strip().chars().allMatch(c -> c > ' ' && c < 0x7f)) {
+            throw new LogException("The API key for embeddings holds a character a key cannot have; copy it again.");
         }
         JsonObject request = new JsonObject();
         request.addProperty("model", model);
@@ -74,7 +68,7 @@ public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
                 "HTTP-Referer", "https://github.com/MCVassago",
                 "X-Title", "MCLog");
 
-        HttpResult response = send(HttpCall.post(URI.create(this.baseUrl + "/embeddings"), headers, request.toString()));
+        HttpResult response = send(HttpCall.post(URI.create(url + "/embeddings"), headers, request.toString()));
         if (!response.isSuccess()) {
             String body = response.text();
             throw new LogException("OpenRouter answered " + response.status() + " for embeddings with " + model + ": "

@@ -41,6 +41,11 @@ public final class OutgoingPacketHandler extends ChannelOutboundHandlerAdapter {
     private final LogPlayer player;
 
     /**
+     * Limits what is captured.
+     */
+    private final PacketRate rate = new PacketRate();
+
+    /**
      * Builds the handler.
      *
      * @param queue  Where captures go.
@@ -71,6 +76,10 @@ public final class OutgoingPacketHandler extends ChannelOutboundHandlerAdapter {
             }
             String name = message.getClass().getSimpleName();
             if (!this.filter.matches(name)) {
+                return;
+            }
+            if (!this.rate.take()) {
+                this.queue.drop();
                 return;
             }
             // Outgoing text is never redacted: it would hide messages such as "Login successful".

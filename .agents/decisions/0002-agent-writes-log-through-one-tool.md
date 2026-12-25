@@ -17,7 +17,7 @@ Log entries must be readable text that names every player, written without block
 
 ## Decision
 
-Send each batch to the MCAgents agent with only `write_log_contents`. The tool accepts only the server caller and an open batch id, stores the entry, appends `Name (uuid)` for any involved player the agent left out, and embeds it. In mode `all` an uncovered capture is written plainly as a fallback; in mode `filter` it is dropped.
+Send each batch to the MCAgents agent with only `write_log_contents`. The tool accepts only the server caller and an open batch id, stores the agent's text with the raw captures below it, and embeds it. In mode `all` an uncovered capture is written plainly as a fallback; in mode `filter` it is dropped, except commands, kicks and game mode changes.
 
 ## Consequences
 

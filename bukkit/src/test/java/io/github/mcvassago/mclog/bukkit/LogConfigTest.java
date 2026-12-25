@@ -33,9 +33,14 @@ class LogConfigTest {
         }
         assertTrue(config.agents().globalToken());
         assertTrue(config.redactCommands().contains("login"));
-        assertTrue(config.incoming().matches("ServerboundChatCommandPacket"));
+        assertTrue(config.incoming().matches("ServerboundSignUpdatePacket"));
+        assertFalse(config.incoming().matches("ServerboundChatPacket"));
+        assertFalse(config.incoming().matches("ServerboundChatCommandPacket"));
+        assertEquals(30, config.retentionDays());
+        assertEquals(120, config.queue().maxAgentBatchesPerHour());
         assertFalse(config.incoming().matches("ServerboundChatAckPacket"));
-        assertTrue(config.outgoing().matches("ClientboundSystemChatPacket"));
+        assertTrue(config.outgoing().matches("ClientboundOpenScreenPacket"));
+        assertFalse(config.outgoing().matches("ClientboundSystemChatPacket"));
         assertFalse(config.outgoing().matches("ClientboundMoveEntityPacket"));
     }
 

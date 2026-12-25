@@ -129,7 +129,7 @@ final class GetLogContentsTool implements AgentTool {
         if (matches.isEmpty()) {
             return "No log entries match.";
         }
-        StringBuilder out = new StringBuilder("Closest log entries:");
+        StringBuilder out = new StringBuilder("Closest log entries. " + LogTools.UNTRUSTED);
         for (LogMatch match : matches) {
             out.append("\n#").append(match.entry().id())
                     .append(" [").append(match.entry().createdAt()).append("] (similarity ")

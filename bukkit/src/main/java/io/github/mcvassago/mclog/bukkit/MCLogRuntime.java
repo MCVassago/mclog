@@ -15,6 +15,7 @@ import io.github.mcvassago.mclog.bukkit.tools.BukkitLogToolPort;
 import io.github.mcvassago.mclog.common.MCLogProvider;
 import io.github.mcvassago.mclog.common.concurrent.DaemonThreads;
 import io.github.mcvassago.mclog.common.embedding.OpenRouterEmbeddingClient;
+import io.github.mcvassago.mclog.common.service.LogRetention;
 import io.github.mcvassago.mclog.common.service.LogService;
 import io.github.mcvassago.mclog.tools.LogToolPort;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -40,7 +41,10 @@ public final class MCLogRuntime implements AutoCloseable {
     /**
      * How long one embedding request may take.
      */
-    private static final Duration EMBEDDING_TIMEOUT = Duration.ofSeconds(30);
+    private static final Duration EMBEDDING_TIMEOUT = Duration.ofSeconds(10);
+
+    private final JavaPlugin plugin;
+    private final PlatformScheduler scheduler;
 
     /**
      * The settings.
@@ -78,12 +82,23 @@ public final class MCLogRuntime implements AutoCloseable {
     private final BatchWriter writer;
 
     /**
-     * The registered listeners and packet handlers.
+     * Deletes old entries.
      */
-    private final CaptureRegistration capture;
+    private final LogRetention retention;
 
     /**
-     * Builds and starts a runtime.
+     * The registered listeners and packet handlers; null while not capturing.
+     */
+    private CaptureRegistration capture;
+
+    /**
+     * True once the database is closed.
+     */
+    private boolean closed;
+
+    /**
+     * Opens the database. It captures nothing until {@link #startCapture()}.
+     * Blocks on the database, so a reload runs it off the server threads.
      *
      * @param plugin   The plugin.
      * @param scheduler The server's scheduling.
@@ -96,8 +111,7 @@ public final class MCLogRuntime implements AutoCloseable {
         AgentsSettings agents = config.agents();
         Supplier<Optional<AgentService>> service = () -> AgentServices.find(plugin);
         LogService logs = new LogService(this.store,
-                new OpenRouterEmbeddingClient(new JdkHttpTransport(EMBEDDING_TIMEOUT, EMBEDDING_TIMEOUT, false),
-                        OpenRouterEmbeddingClient.DEFAULT_BASE_URL));
+                new OpenRouterEmbeddingClient(new JdkHttpTransport(EMBEDDING_TIMEOUT, EMBEDDING_TIMEOUT, false)));
         this.background = Executors.newFixedThreadPool(2 + config.queue().workers(),
                 DaemonThreads.named("MCLog-db"));
         this.provider = new MCLogProvider(logs, this.store,
@@ -108,7 +122,26 @@ public final class MCLogRuntime implements AutoCloseable {
         LogConfig.QueueSettings queue = config.queue();
         this.queue = new CaptureQueue(queue.capacity(), queue.batchSize(), queue.flushSeconds(), queue.workers(),
                 this.writer::write, plugin.getLogger());
-        this.capture = new CaptureRegistration(plugin, scheduler, config, this.queue);
+        this.retention = new LogRetention(this.store, config.retentionDays(), plugin.getLogger());
+        this.plugin = plugin;
+        this.scheduler = scheduler;
+    }
+
+    /**
+     * Registers the listeners and packet handlers; called on a server thread.
+     */
+    void startCapture() {
+        this.capture = new CaptureRegistration(this.plugin, this.scheduler, this.config, this.queue);
+    }
+
+    /**
+     * Removes the listeners and packet handlers; called on a server thread.
+     */
+    void stopCapture() {
+        if (this.capture != null) {
+            this.capture.close();
+            this.capture = null;
+        }
     }
 
     /**
@@ -157,14 +190,19 @@ public final class MCLogRuntime implements AutoCloseable {
     }
 
     /**
-     * Stops capturing, writes what is waiting within the batch timeout, and
-     * closes the database.
+     * Writes what is waiting as plain entries and closes the database. Call
+     * {@link #stopCapture()} first. A second call waits for the first.
      */
     @Override
-    public void close() {
-        this.capture.close();
-        // Bounded so a slow agent cannot hold a server shutdown for minutes.
-        this.queue.close(Math.min(this.config.queue().timeoutSeconds(), 15));
+    public synchronized void close() {
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        this.writer.hurry();
+        // Bounded, so a database that hangs cannot hold a server shutdown for minutes.
+        this.queue.close(15);
+        this.retention.close();
         this.background.shutdown();
         try {
             this.background.awaitTermination(10, TimeUnit.SECONDS);

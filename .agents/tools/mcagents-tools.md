@@ -12,7 +12,7 @@ source-paths:
   - tools/src/main/java/io/github/mcvassago/mclog/tools/
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/tools/
   - bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/MCLogLifecycle.java
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # MCAgents AI Tools
@@ -35,5 +35,6 @@ Support classes: `LogTools` (registration), `ToolAccess` (`anyone`, `operatorOr`
 
 - Tools reach the server only through `LogToolPort`; `tools` imports no server type: [[module-boundaries]].
 - `write_log_contents` accepts only the server caller and an open batch id, so nobody else can forge entries: [[0002-agent-writes-log-through-one-tool]].
+- Text read from the log goes out after `LogTools.UNTRUSTED`, because players wrote parts of it.
 - Permission check order for a player: operator first, then the node, else denied. Nodes: [[permission-nodes]].
 - Add a tool with [Add an AI Tool](../skills/add-ai-tool/SKILL.md).

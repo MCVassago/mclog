@@ -1,11 +1,10 @@
 package io.github.mcvassago.mclog.common.vector;
 
-import io.github.mcvassago.mclog.api.LogException;
-
+import java.nio.ByteBuffer;
 import java.util.Locale;
 
 /**
- * Vector helpers shared by the stores: the text form both databases accept,
+ * Vector helpers shared by the stores: the forms the databases keep,
  * and cosine similarity for the backend that searches in Java.
  */
 public final class Vectors {
@@ -17,8 +16,7 @@ public final class Vectors {
     }
 
     /**
-     * Renders a vector as {@code [a,b,c]}, the literal pgvector parses and the
-     * text the SQLite store keeps.
+     * Renders a vector as {@code [a,b,c]}, the literal pgvector parses.
      *
      * @param vector The vector.
      * @return The literal.
@@ -35,30 +33,26 @@ public final class Vectors {
     }
 
     /**
-     * Parses a literal written by {@link #toLiteral(float[])}.
+     * Packs a vector into four bytes per number.
      *
-     * @param literal The literal.
-     * @return The vector.
-     * @throws LogException When the text is not a vector literal.
+     * @param vector The vector.
+     * @return The bytes.
      */
-    public static float[] parse(String literal) {
-        String body = (literal == null) ? "" : literal.strip();
-        if (body.length() < 2 || body.charAt(0) != '[' || body.charAt(body.length() - 1) != ']') {
-            throw new LogException("Not a vector literal.");
-        }
-        body = body.substring(1, body.length() - 1).strip();
-        if (body.isEmpty()) {
-            return new float[0];
-        }
-        String[] parts = body.split(",");
-        float[] vector = new float[parts.length];
-        try {
-            for (int i = 0; i < parts.length; i++) {
-                vector[i] = Float.parseFloat(parts[i].strip());
-            }
-        } catch (NumberFormatException e) {
-            throw new LogException("Not a vector literal.", e);
-        }
+    public static byte[] toBytes(float[] vector) {
+        ByteBuffer bytes = ByteBuffer.allocate(vector.length * Float.BYTES);
+        bytes.asFloatBuffer().put(vector);
+        return bytes.array();
+    }
+
+    /**
+     * Reads what {@link #toBytes} packed.
+     *
+     * @param bytes The bytes.
+     * @return The vector.
+     */
+    public static float[] fromBytes(byte[] bytes) {
+        float[] vector = new float[bytes.length / Float.BYTES];
+        ByteBuffer.wrap(bytes).asFloatBuffer().get(vector);
         return vector;
     }
 
