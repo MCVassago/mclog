@@ -33,10 +33,10 @@ updated: 2026-12-25
 ## Versions and Environment
 
 - `project-version=0.12.0` in `gradle.properties`.
-- Convention plugin `io.github.mcengine.build-logic` 0.5.0, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
-- Shared code from MCLibs 0.7.0 (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs 0.7.0.
+- Convention plugin `io.github.mcengine.build-logic` 0.5.1, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
+- Shared code from MCLibs 0.8.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs 0.8.0.
 
 ## Last Change
 
-- [[2026-12-25-security-audit|Security Audit]]
+- [[2026-12-25-mclibs-name|MCLibs Name]]
