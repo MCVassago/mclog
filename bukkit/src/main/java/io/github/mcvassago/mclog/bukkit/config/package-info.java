@@ -1,4 +1,4 @@
 /**
- * The settings read from {@code config.yml}, and MCAgents' own {@code agents} block read by reflection.
+ * The values of the settings, and MCAgents' own {@code agents} block read by reflection.
  */
 package io.github.mcvassago.mclog.bukkit.config;

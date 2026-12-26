@@ -1,6 +1,6 @@
 # Commands
 
-`/mclog <help|status|search|recent|reload|version check>`. Every node defaults to op: the log records
+`/mclog <help|status|search|recent|reload|ask|chat|version check>`. The nodes that show the log default to op: the log records
 what every player did, so nothing in it is for players by default.
 
 The command itself is declared with `permission: mcvassago.mclog.use`. Every subcommand
@@ -15,11 +15,23 @@ menu and tab completion list only the subcommands the sender holds the node for.
 | `/mclog status` | `mcvassago.mclog.status` | op | Mode, backend, entry count, the embedding model, the queue (waiting, writing, dropped) and the writer's counts (agent batches, plain entries, skipped captures). |
 | `/mclog search <query>` | `mcvassago.mclog.search` | op | The ten entries closest in meaning to the query, with their similarity. |
 | `/mclog recent [count]` | `mcvassago.mclog.search` | op | The newest entries, ten by default, at most twenty. |
-| `/mclog reload` | `mcvassago.mclog.reload` | op | Rereads `config.yml` and changes to it without a gap. When the new settings do not work, the old ones stay in use. |
+| `/mclog reload` | `mcvassago.mclog.reload` | op | Rereads the settings and changes to them without a gap. When the new settings do not work, the old ones stay in use. |
 | `/mclog version check` | `mcvassago.mclog.version` | op | Checks for a newer version, see [Version check](#version-check). |
 
 `mcvassago.mclog.*` grants all of them. `mcvassago.mclog.search` also lets a player use the
 log-reading [AI tools](ai-tools.md) `get_log_contents` and `get_recent_logs`.
+
+## Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/mclog ask <text>` | `mcvassago.mclog.ask` | Asks the AI one question or gives it one task. |
+| `/mclog chat [text]` | `mcvassago.mclog.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions, but the AI reads the log only for a player who may read it.
+Changing settings also needs `mcvassago.mclog.settings`, which operators have.
 
 ## Version check
 

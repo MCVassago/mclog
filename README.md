@@ -18,7 +18,7 @@ log database with a vector embedding, and lets agents search that log semantical
 |---|---|---|
 | `api` | `io.github.mcvassago:mclog-api` | Pure Java contracts and models. |
 | `common` | `io.github.mcvassago:mclog-common` | Log stores, embeddings, formatting. |
-| `bukkit` | `io.github.mcvassago:mclog-bukkit` | The shared Bukkit plugin core. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit` | `io.github.mcvassago:mclog-bukkit` | The shared Bukkit plugin core. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools` | bundled | The MCAgents AI tools. |
 
 ## For plugin developers
@@ -27,6 +27,12 @@ log database with a vector embedding, and lets agents search that log semantical
 the Bukkit services manager. It can `write` an entry, `store` one without an embedding, `search` by meaning, read the `recent` entries,
 `count` them, and name the `backend` and `embeddingModel`. `/mclog reload` replaces it, so look it up
 at every use.
+
+## Ask the AI
+
+`/mclog ask <text>` asks the AI one question, and `/mclog chat` starts a conversation. The AI gets only the tools of MCLog that you
+may use, so an answer costs few tokens. Operators can change settings this way too. It needs MCAgents and MCAgentsChat. See
+[Ask the AI](wiki/commands.md#ask-the-ai) and [the settings](wiki/configuration.md).
 
 ## Build
 

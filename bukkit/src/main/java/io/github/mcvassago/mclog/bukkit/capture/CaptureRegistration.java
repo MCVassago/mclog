@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Starts the capture {@code config.yml} turns on — the event listeners and
+ * Starts the capture the settings turn on — the event listeners and
  * the packet handlers — and stops it again.
  */
 public final class CaptureRegistration implements AutoCloseable {

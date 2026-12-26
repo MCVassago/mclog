@@ -4,7 +4,7 @@ description: Adds a database.type backend behind the ILogStore contract. Use whe
 metadata:
   tags: agents/skill area/storage
   related: "log-stores module-boundaries log-entry-rules"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Log Store
@@ -38,7 +38,7 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
    (`MCEngine/mclibs`) first, and MCLibs is released. Then add it as `compileOnly` in
    `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here.
 5. **Add the config.** Add the type and its block under `database` in
-   `bukkit/src/main/resources/config.yml`.
+   `bukkit/src/main/resources/settings.yml`.
 6. **Test.** Add a test under `common/src/test/java/io/github/mcvassago/mclog/common/`,
    mirroring `SqliteLogStoreTest` or `central/CentralLogStoreTest`.
 7. **Docs.** Update the `database` section of `wiki/configuration.md`, and the

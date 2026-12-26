@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the MCLog repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Project Status
@@ -22,21 +22,22 @@ updated: 2026-12-25
 - Runs by default: complete, see [[0010-runs-by-default]]
 - Deletes entries older than `database.retention_days`: complete, see [[log-stores]]
 - `/mclog version check` and one check after every server start, through `PluginVersions` of MCLibs.
+- `/mclog ask` and `/mclog chat`, and settings in the database of MCLibs: complete, see [[0011-settings-from-mclibs]]
 
 ## Build and Test Health
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-25 |
+| Build and tests | `./gradlew build` | passed | 2026-12-26 |
 | Universal jar | `./gradlew :bukkit:shadowJar` | passed | 2026-12-25 |
 
 ## Versions and Environment
 
 - `project-version=0.12.1` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.1, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
-- Shared code from MCLibs 0.8.0 (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs 0.8.0.
+- Shared code from MCLibs 0.9.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs 0.9.0.
 
 ## Last Change
 
-- [[2026-12-25-mclibs-name|MCLibs Name]]
+- [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]

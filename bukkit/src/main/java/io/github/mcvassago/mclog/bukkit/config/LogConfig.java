@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * {@code config.yml}, read once per enable or reload into plain values.
+ * the settings, read once per enable or reload into plain values.
  *
  * @param mode           How the agent treats captures.
  * @param agents         The {@code agents} block.
@@ -78,7 +78,7 @@ public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, i
     /**
      * Reads the file.
      *
-     * @param config The root of {@code config.yml}.
+     * @param config The settings.
      * @return The settings, with every value clamped to a usable range.
      */
     public static LogConfig read(ConfigurationSection config) {

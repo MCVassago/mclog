@@ -3,13 +3,13 @@
 ## Requirements
 
 * A SpigotMC, PaperMC or FoliaMC server on Minecraft 26.3 or 26.4, running Java 25.
-* [MCLibs](https://github.com/MCEngine/mclibs) 0.8.0 or newer, which holds the code
+* [MCLibs](https://github.com/MCEngine/mclibs) 0.9.0 or newer, which holds the code
   MCEngine family plugins share.
-* [MCAgents](https://github.com/MCPaimon/mcagents) 7.0.0 or newer, installed and enabled. MCLog
+* [MCAgents](https://github.com/MCPaimon/mcagents) 9.0.0 or newer, installed and enabled. MCLog
   declares it as a hard dependency: its agent writes the log entries and its tool
   registry serves MCLog's [AI tools](ai-tools.md).
-* An API key of OpenRouter, or of the service `openrouter.url` of MCAgents names, set in MCAgents (`agents.token`) or in MCLog's own
-  `config.yml`. It pays for the agent and for the embeddings.
+* An API key of an AI provider of MCAgents, set in MCAgents (`agents.token`) or in MCLog's own
+  settings. It pays for the agent and for the embeddings.
 * For PostgreSQL storage: PostgreSQL with the
   [pgvector](https://github.com/pgvector/pgvector) extension. SQLite needs nothing.
 
@@ -17,8 +17,8 @@
 
 1. Download `MCLog-{version}.jar` from the repository's GitHub release.
 2. Put it in `plugins/` next to MCLibs and MCAgents, and start the server once.
-   `plugins/MCLog/config.yml` is written and logging starts in mode `all` on SQLite.
-3. Adjust `config.yml` if needed (see [Configuration](configuration.md)) and run
+   Logging starts in mode `all` on SQLite.
+3. Adjust the settings if needed (see [Configuration](configuration.md)) and run
    `/mclog reload`.
 4. Grant `mcvassago.mclog.search` to whoever may read the log. Operators hold every
    node by default (see [Commands](commands.md)).
@@ -44,7 +44,7 @@ The universal jar is `build/libs/MCLog-{version}.jar`.
 |---|---|---|
 | `api` | Models (`LogEntry`, `LogMatch`, `LogPlayer`, `Capture`), `ILogStore`, `IEmbeddingClient`, `ModelNames`. | `io.github.mcvassago:mclog-api` |
 | `common` | `MCLogProvider` (the whole API), SQLite and PostgreSQL stores, the OpenRouter embedding client, `LogService`, `Contents`. | `io.github.mcvassago:mclog-common` |
-| `bukkit` | The plugin core: config, capture, queue, agent writer, command. Holds `plugin.yml` and `config.yml`, and builds the server jar. | `io.github.mcvassago:mclog-bukkit` |
+| `bukkit` | The plugin core: config, capture, queue, agent writer, command. Holds `plugin.yml` and `settings.yml`, and builds the server jar. | `io.github.mcvassago:mclog-bukkit` |
 | `tools` | The AI tools. | Bundled only |
 
 MCLog uses MCAgents through the interface MCLibs defines, and MCAgents registers itself

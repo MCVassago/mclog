@@ -19,7 +19,7 @@ softdepend: [MCMultiverse, MCRealm]
 commands:
   mclog:
     description: Search the activity log and see MCLog's state.
-    usage: /mclog <help|status|search|recent|reload|version check>
+    usage: /mclog <help|status|search|recent|reload|ask|chat|version check>
     permission: mcvassago.mclog.use
 
 # Every command and search node defaults to op: the log records what every player did.
@@ -51,6 +51,9 @@ permissions:
       mcvassago.mclog.search: true
       mcvassago.mclog.reload: true
       mcvassago.mclog.version: true
+      mcvassago.mclog.ask: true
+      mcvassago.mclog.chat: true
+      mcvassago.mclog.settings: true
   # The command's own node. Every subcommand node below grants it, so a server
   # that grants only one subcommand node keeps that subcommand working.
   mcvassago.mclog.use:
@@ -72,7 +75,7 @@ permissions:
     children:
       mcvassago.mclog.use: true
   mcvassago.mclog.reload:
-    description: Reread config.yml with /mclog reload.
+    description: Read the settings again with /mclog reload.
     default: op
     children:
       mcvassago.mclog.use: true
@@ -81,3 +84,16 @@ permissions:
     default: op
     children:
       mcvassago.mclog.use: true
+  mcvassago.mclog.ask:
+    description: Ask the AI about MCLog with /mclog ask. Needs MCAgentsChat.
+    default: true
+    children:
+      mcvassago.mclog.use: true
+  mcvassago.mclog.chat:
+    description: Talk to the AI about MCLog with /mclog chat. Needs MCAgentsChat.
+    default: true
+    children:
+      mcvassago.mclog.use: true
+  mcvassago.mclog.settings:
+    description: Let the AI read and change the settings of MCLog for you.
+    default: op

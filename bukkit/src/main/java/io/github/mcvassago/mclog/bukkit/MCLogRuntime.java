@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
- * Everything one enable (or reload) of MCLog builds from {@code config.yml},
+ * Everything one enable (or reload) of MCLog builds from the settings,
  * and tears down again on disable.
  *
  * <p>The store comes from {@link LogStores}, the models and key from
