@@ -1,8 +1,10 @@
 package io.github.mcvassago.mclog.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcvassago.mclog.bukkit.command.MCLogCommand;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
@@ -55,7 +57,7 @@ final class MCLogLifecycle {
      */
     void start() {
         Logger logger = plugin.getLogger();
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         this.scheduler = PlatformSchedulers.create(plugin);
         try {
@@ -64,7 +66,7 @@ final class MCLogLifecycle {
             registerProvider(this.runtime);
         } catch (RuntimeException e) {
             logger.log(Level.SEVERE, "MCLog could not open its database: " + e.getMessage()
-                    + " Fix config.yml and run /mclog reload.", e);
+                    + " Fix the settings and run /mclog reload.", e);
         }
 
         registerCommand();
@@ -78,7 +80,7 @@ final class MCLogLifecycle {
     }
 
     /**
-     * Rereads {@code config.yml}. The new runtime opens beside the old one and
+     * Reads the settings again. The new runtime opens beside the old one and
      * takes over in one step, so no event is missed and no server thread waits.
      * When it cannot open, the old one keeps running.
      *
@@ -92,7 +94,7 @@ final class MCLogLifecycle {
             return done;
         }
         try {
-            plugin.reloadConfig();
+            PluginSettings.load(plugin);
             LogConfig config = LogConfig.read(plugin.getConfig());
             this.scheduler.runAsync(() -> openNext(config, done));
         } catch (RuntimeException e) {
@@ -131,7 +133,7 @@ final class MCLogLifecycle {
 
     private void reloadFailed(RuntimeException e, CompletableFuture<Boolean> done) {
         this.reloading.set(false);
-        plugin.getLogger().log(Level.SEVERE, "MCLog could not use the new config.yml: " + e.getMessage(), e);
+        plugin.getLogger().log(Level.SEVERE, "MCLog could not use the new settings: " + e.getMessage(), e);
         done.complete(false);
     }
 
@@ -180,6 +182,7 @@ final class MCLogLifecycle {
         registered.setExecutor(command);
         registered.setTabCompleter(command);
         PluginVersions.enable(plugin, "mclog", Permissions.VERSION);
+        AgentCommands.enable(plugin, "mclog", "mcvassago.mclog");
     }
 
     /**

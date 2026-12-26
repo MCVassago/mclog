@@ -45,7 +45,7 @@ public final class MCLogCommand implements TabExecutor {
      * @param plugin   The plugin.
      * @param scheduler The server's scheduling.
      * @param runtime  The running runtime.
-     * @param reload   Rereads {@code config.yml}.
+     * @param reload   Reads the settings again.
      */
     public MCLogCommand(JavaPlugin plugin, PlatformScheduler scheduler, Supplier<MCLogRuntime> runtime,
                         Supplier<CompletableFuture<Boolean>> reload) {

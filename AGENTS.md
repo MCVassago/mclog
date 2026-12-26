@@ -26,7 +26,7 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 | `api/` | Model records and the `ILogStore` and `IEmbeddingClient` contracts |
 | `common/` | `MCLogProvider` (the whole API), `LogService`, stores, central client, embedding client, vectors |
 | `tools/` | MCAgents AI tools |
-| `bukkit/` | Plugin base, capture, `/mclog` commands, config, `plugin.yml`, `config.yml` and the server jar |
+| `bukkit/` | Plugin base, capture, `/mclog` commands, config, `plugin.yml`, `settings.yml` and the server jar |
 | `skills/` | One skill per job another plugin has with MCLog |
 | `wiki/` | Human docs and changelogs (`wiki/logs/`) |
 | `.github/workflows/` | `publish.yml` and `release.yml` |
@@ -57,7 +57,7 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 - [Log Entry Rules](.agents/storage/log-entry-rules.md): entry and model name rules
 - [MCAgents AI Tools](.agents/tools/mcagents-tools.md): tools and guards
 - [Permission Nodes](.agents/commands/permission-nodes.md): command and tool nodes
-- [Plugin Config](.agents/config/plugin-config.md): `config.yml` rules
+- [Plugin Config](.agents/config/plugin-config.md): `settings.yml` rules
 - [Gradle Build](.agents/gradle/gradle-build.md): build and versioning
 - [Release Workflows](.agents/ci/release-workflows.md): Publish and Release
 

@@ -9,7 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
- * {@code /mclog reload}: rereads {@code config.yml} and rebuilds the runtime.
+ * {@code /mclog reload}: reads the settings again and rebuilds the runtime.
  */
 @SuppressWarnings("deprecation")
 final class ReloadCommand implements SubCommand {
@@ -17,7 +17,7 @@ final class ReloadCommand implements SubCommand {
     private final CommandContext context;
 
     /**
-     * Rereads {@code config.yml}; true when the new settings are in use.
+     * Reads the settings again; true when the new settings are in use.
      */
     private final Supplier<CompletableFuture<Boolean>> reload;
 
@@ -25,7 +25,7 @@ final class ReloadCommand implements SubCommand {
      * Builds the subcommand.
      *
      * @param context What every subcommand shares.
-     * @param reload Rereads {@code config.yml}.
+     * @param reload Reads the settings again.
      */
     ReloadCommand(CommandContext context, Supplier<CompletableFuture<Boolean>> reload) {
         this.context = context;
@@ -44,7 +44,7 @@ final class ReloadCommand implements SubCommand {
 
     @Override
     public List<String> help(String label) {
-        return List.of(ChatColor.YELLOW + "/" + label + " reload" + ChatColor.GRAY + " - reread config.yml");
+        return List.of(ChatColor.YELLOW + "/" + label + " reload" + ChatColor.GRAY + " - read the settings again");
     }
 
     @Override
@@ -53,7 +53,7 @@ final class ReloadCommand implements SubCommand {
             return;
         }
         this.reload.get().thenAccept(done -> this.context.reply(sender, List.of(done
-                ? ChatColor.GREEN + "MCLog reloaded config.yml."
-                : ChatColor.RED + "MCLog could not reload config.yml; see the console.")));
+                ? ChatColor.GREEN + "MCLog reloaded the settings."
+                : ChatColor.RED + "MCLog could not reload the settings; see the console.")));
     }
 }

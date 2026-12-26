@@ -3,7 +3,7 @@ name: maintain-agent-docs
 description: How AGENTS.md and the .agents/ docs of this repository are organized, and the steps to keep them current. Use at the start and end of every task that changes the repository.
 metadata:
   tags: agents/skill area/agent-docs
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Maintain Agent Docs
@@ -24,7 +24,7 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 | `storage/` | Log stores, log entry rules |
 | `tools/` | MCAgents AI tools |
 | `commands/` | `/mclog` permission nodes |
-| `config/` | `config.yml` rules |
+| `config/` | `settings.yml` rules |
 | `gradle/`, `ci/` | Build and release workflows |
 | `skills/{skill-name}/SKILL.md` | Procedures for changing this repository, one folder per skill. |
 | `state/` | `project-status.md`, `open-work.md`, `known-issues.md` |

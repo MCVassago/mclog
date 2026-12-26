@@ -49,8 +49,8 @@ public final class OpenRouterEmbeddingClient implements IEmbeddingClient {
     @Override
     public float[] embed(String url, String model, String token, String input) {
         if (token == null || token.isBlank()) {
-            throw new LogException("No OpenRouter key is configured for embeddings: set agents.token here or in "
-                    + "MCAgents' config.yml.");
+            throw new LogException("No API key is configured for embeddings: set agents.token here or in "
+                    + "the settings of MCAgents.");
         }
         if (url == null || url.isBlank()) {
             throw new LogException("MCAgents is not running, so the service for embeddings is not known.");
