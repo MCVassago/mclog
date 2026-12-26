@@ -1,6 +1,23 @@
 # Configuration
 
-`plugins/MCLog/config.yml`. Run `/mclog reload` after a change: MCLog opens the new
+MCLog has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCLog runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/mclog chat` or `/mclog ask <text>`, such as "keep log entries for 60 days". This needs MCAgents and
+  MCAgentsChat, and the node `mcvassago.mclog.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCLog/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after `/mclog reload` or a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCLog supports, MCLog keeps its data there too. Set `database.type` only when MCLog should use
+another one.
+
+After `/mclog reload` MCLog opens the new
 settings in the background, changes over in one step, and then writes what the old capture
 still held. When the new settings do not work, the old ones stay in use and the console
 says why.
@@ -21,9 +38,9 @@ An entry of the agent holds its text and, below it, the raw captures it is about
 
 ## `agents`
 
-The OpenRouter key (`token`) and one model per modality: `text`, `image`, `video`,
+The API key (`token`) and one model per modality: `text`, `image`, `video`,
 `speech`, `decisions`, `embeddings`, `rerank`, `transcription`, `audio`. Every key ships
-as `global`, which reads the same key under `agents` in `plugins/MCAgents/config.yml` at
+as `global`, which reads the same key in the settings of MCAgents at
 the moment it is used. Any other value is used as written.
 
 MCLog uses three of them:
@@ -37,7 +54,7 @@ MCLog uses three of them:
 Embeddings go to the service MCAgents is set to (`openrouter.url` there), so the key and the
 log never reach another one.
 
-`embeddings` must name an OpenRouter embedding model. When it resolves to nothing, or to
+`embeddings` must name an embedding model. When it resolves to nothing, or to
 `openrouter/free` (a chat router that embeds nothing), MCLog uses
 `openai/text-embedding-3-small`. A search only finds entries embedded with the model in
 use now. On PostgreSQL the model must produce 1536 dimensions.
