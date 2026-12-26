@@ -8,8 +8,9 @@ There are two ways to change a setting:
 * **Ask the AI:** `/mclog chat` or `/mclog ask <text>`, such as "keep log entries for 60 days". This needs MCAgents and
   MCAgentsChat, and the node `mcvassago.mclog.settings`, which operators have. The AI never gets a password, token or key:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
-* **By hand:** write only the keys you want to change into a new `plugins/MCLog/config.yml` and restart. The plugin
-  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+* **By command:** `/mclibs settings set MCLog <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
+  MCLog` shows every setting. A password, token or key is set with `/mclibs settings secret MCLog <setting>`: you type it
+  after the command, when you are asked. This needs MCLibs 0.10.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after `/mclog reload` or a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
