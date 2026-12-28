@@ -33,10 +33,10 @@ Outcome: A registered `/mclog` subcommand with a declared node.
    `CommandContext.reply`, which returns to the sender's own thread on Folia.
 4. **List it.** Add the handler to the `listed` list in the `MCLogCommand` constructor.
    Help, tab completion and node filtering follow from that list.
-5. **Declare it.** In `bukkit/src/main/resources/plugin.yml`, add the
-   subcommand to the `usage` line, add its node with `mcvassago.mclog.use` as a child, and
+5. **Declare it.** In `bukkit/src/main/resources/plugin.yml`, add
+   the node of the subcommand with `mcvassago.mclog.use` as a child, and
    add the node to the `mcvassago.mclog.*` children. Update the `MCLogCommand` class
-   comment that lists the subcommands.
+   comment that lists the subcommands. Leave the `usage` line alone: the server prints it to everyone.
 6. **Docs.** Add a row to the table in `wiki/commands.md` and update the usage line there.
 
 ## Verification
