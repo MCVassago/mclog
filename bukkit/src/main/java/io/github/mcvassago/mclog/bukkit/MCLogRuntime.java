@@ -3,8 +3,10 @@ package io.github.mcvassago.mclog.bukkit;
 import io.github.mcengine.mclibs.api.agent.AgentService;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.common.http.JdkHttpTransport;
+import io.github.mcengine.mclibs.common.log.LogDraft;
 import io.github.mcvassago.mclog.api.LogException;
 import io.github.mcvassago.mclog.api.storage.ILogStore;
 import io.github.mcvassago.mclog.bukkit.capture.BatchWriter;
@@ -13,6 +15,7 @@ import io.github.mcvassago.mclog.bukkit.capture.CaptureRegistration;
 import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import io.github.mcvassago.mclog.bukkit.tools.BukkitLogToolPort;
 import io.github.mcvassago.mclog.common.MCLogProvider;
+import io.github.mcvassago.mclog.common.StoreLogEntries;
 import io.github.mcvassago.mclog.common.concurrent.DaemonThreads;
 import io.github.mcvassago.mclog.common.embedding.OpenRouterEmbeddingClient;
 import io.github.mcvassago.mclog.common.service.LogRetention;
@@ -107,7 +110,7 @@ public final class MCLogRuntime implements AutoCloseable {
      */
     public MCLogRuntime(JavaPlugin plugin, PlatformScheduler scheduler, LogConfig config) {
         this.config = config;
-        this.store = LogStores.open(plugin, config);
+        this.store = PluginLogs.of(plugin).observe(ILogStore.class, LogStores.open(plugin, config), StoreLogEntries::describe);
         AgentsSettings agents = config.agents();
         Supplier<Optional<AgentService>> service = () -> AgentServices.find(plugin);
         LogService logs = new LogService(this.store,
@@ -132,6 +135,8 @@ public final class MCLogRuntime implements AutoCloseable {
      */
     void startCapture() {
         this.capture = new CaptureRegistration(this.plugin, this.scheduler, this.config, this.queue);
+        PluginLogs.of(this.plugin).record(LogDraft.operation("capture.started").with("database", this.store.backend())
+                .with("mode", this.config.mode()).with("retention_days", this.config.retentionDays()));
     }
 
     /**
