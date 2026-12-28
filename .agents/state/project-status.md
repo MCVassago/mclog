@@ -23,6 +23,7 @@ updated: 2026-12-28
 - Deletes entries older than `database.retention_days`: complete, see [[log-stores]]
 - `/mclog version check` and one check after every server start, through `PluginVersions` of MCLibs.
 - `/mclog ask` and `/mclog chat`, and settings in the database of MCLibs: complete, see [[0011-settings-from-mclibs]]
+- `/mclog log`, and every change in the event and audit log of MCLibs: complete, see [[2026-12-28-event-and-audit-log]]
 
 ## Build and Test Health
 
@@ -35,9 +36,9 @@ updated: 2026-12-28
 
 - `project-version=0.13.1` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.1, Java 25 toolchain, `api-version: '1.20'` in `plugin.yml`: see [[gradle-build]].
-- Shared code from MCLibs 0.9.0 (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs 0.9.0.
+- Shared code from MCLibs 0.14.0 (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs 0.14.0.
 
 ## Last Change
 
-- [[2026-12-28-command-visibility|Command Visibility]]
+- [[2026-12-28-event-and-audit-log|Event and Audit Log]]

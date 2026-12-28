@@ -39,6 +39,7 @@ MCLog is a plugin for SpigotMC, PaperMC and FoliaMC, shipped as one universal ja
 - Log entries name every player and model names follow one format: [Log Entry Rules](.agents/storage/log-entry-rules.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/commands/permission-nodes.md).
 - The plugin runs as soon as it is installed, with SQLite: [Plugin Config](.agents/config/plugin-config.md).
+- Every change is written to the log of MCLibs: `StoreLogEntries` says what a call of `ILogStore` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 

@@ -55,6 +55,7 @@ permissions:
       mcvassago.mclog.ask: true
       mcvassago.mclog.chat: true
       mcvassago.mclog.settings: true
+      mcvassago.mclog.log: true
   # The command's own node. Every subcommand node below grants it, so a server
   # that grants only one subcommand node keeps that subcommand working.
   mcvassago.mclog.use:
@@ -98,3 +99,8 @@ permissions:
   mcvassago.mclog.settings:
     description: Let the AI read and change the settings of MCLog for you.
     default: op
+  mcvassago.mclog.log:
+    description: Read the event log and the audit log of MCLog with /mclog log, also through the AI.
+    default: op
+    children:
+      mcvassago.mclog.use: true

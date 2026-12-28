@@ -33,6 +33,21 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions, but the AI reads the log only for a player who may read it.
 Changing settings also needs `mcvassago.mclog.settings`, which operators have.
 
+## Event and audit log
+
+MCLog writes what happens to the log of MCLibs. `/mclog log events` shows it, and `/mclog log audit` shows who changed what.
+Both need `mcvassago.mclog.log`, which operators have. Whoever has it can also ask the AI, with `/mclog ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `capture.started` | event | MCLog started to capture: the database, the mode and how long entries are kept. |
+| `entries.deleted` | event | Old captured entries were deleted, and how many. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
+
 ## Version check
 
 `/mclog version check` compares the running version with the newest `v{version}` tag of
