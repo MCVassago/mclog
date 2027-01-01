@@ -24,7 +24,7 @@ Outcome: `AGENTS.md` and `.agents/**` stay accurate after every change to this r
 | `storage/` | Log stores, log entry rules |
 | `tools/` | MCAgents AI tools |
 | `commands/` | `/mclog` permission nodes |
-| `config/` | `settings.yml` rules |
+| `config/` | `DefaultSettings` rules |
 | `gradle/`, `ci/` | Build and release workflows |
 | `skills/{skill-name}/SKILL.md` | Procedures for changing this repository, one folder per skill. |
 | `state/` | `project-status.md`, `open-work.md`, `known-issues.md` |
