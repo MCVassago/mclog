@@ -38,7 +38,7 @@ Outcome: A new `database.type` value backed by an `ILogStore` implementation.
    (`MCEngine/mclibs`) first, and MCLibs is released. Then add it as `compileOnly` in
    `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here.
 5. **Add the config.** Add the type and its block under `database` in
-   `bukkit/src/main/resources/settings.yml`.
+   `bukkit/src/main/java/io/github/mcvassago/mclog/bukkit/DefaultSettings.java`.
 6. **Test.** Add a test under `common/src/test/java/io/github/mcvassago/mclog/common/`,
    mirroring `SqliteLogStoreTest` or `central/CentralLogStoreTest`.
 7. **Docs.** Update the `database` section of `wiki/configuration.md`, and the

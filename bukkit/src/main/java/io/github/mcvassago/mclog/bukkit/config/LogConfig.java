@@ -107,7 +107,7 @@ public record LogConfig(Mode mode, AgentsSettings agents, String databaseType, i
                 .collect(Collectors.toUnmodifiableSet());
         return new LogConfig(
                 Mode.parse(config.getString("mode", "all")),
-                AgentsConfig.read(config),
+                AgentsConfig.shared(),
                 config.getString("database.type", "sqlite").strip().toLowerCase(Locale.ROOT),
                 clamp(config.getInt("database.retention_days", 30), 0, 36_500),
                 config.getString("database.sqlite.file", "mclog.db"),

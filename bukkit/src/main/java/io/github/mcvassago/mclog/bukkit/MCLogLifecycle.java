@@ -58,7 +58,7 @@ final class MCLogLifecycle {
      */
     void start() {
         Logger logger = plugin.getLogger();
-        PluginSettings.load(plugin);
+        PluginSettings.load(plugin, DefaultSettings.YAML);
 
         this.scheduler = PlatformSchedulers.create(plugin);
         try {
@@ -95,7 +95,7 @@ final class MCLogLifecycle {
             return done;
         }
         try {
-            PluginSettings.load(plugin);
+            PluginSettings.load(plugin, DefaultSettings.YAML);
             LogConfig config = LogConfig.read(plugin.getConfig());
             this.scheduler.runAsync(() -> openNext(config, done));
         } catch (RuntimeException e) {

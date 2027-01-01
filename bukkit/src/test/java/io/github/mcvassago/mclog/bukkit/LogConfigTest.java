@@ -5,22 +5,14 @@ import io.github.mcvassago.mclog.bukkit.config.LogConfig;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LogConfigTest {
 
-    private static YamlConfiguration shipped() throws Exception {
-        Path file = Path.of("src", "main", "resources", "settings.yml");
-        try (InputStreamReader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
-            return YamlConfiguration.loadConfiguration(reader);
-        }
+    private static YamlConfiguration shipped() {
+        return YamlConfiguration.loadConfiguration(new java.io.StringReader(DefaultSettings.YAML));
     }
 
     @Test

@@ -10,7 +10,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCLog <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCLog` shows every setting. A password, token or key is set with `/mclibs settings secret MCLog <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.14.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.15.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after `/mclog reload` or a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -37,12 +37,9 @@ is a batch the agent did not judge. `/mclog status` counts what was skipped.
 An entry of the agent holds its text and, below it, the raw captures it is about. See
 [Capture](capture.md).
 
-## `agents`
+## The AI key and models
 
-The API key (`token`) and one model per modality: `text`, `image`, `video`,
-`speech`, `decisions`, `embeddings`, `rerank`, `transcription`, `audio`. Every key ships
-as `global`, which reads the same key in the settings of MCAgents at
-the moment it is used. Any other value is used as written.
+MCLog has no AI settings of its own. The AI key and the models are settings of MCLibs, set once for every plugin: `agents.token` and `agents.{modality}`, such as `/mclibs settings set MCLibs agents.text openrouter/free`. A change counts after a restart. `global`, the default, means what MCAgents uses.
 
 MCLog uses three of them:
 

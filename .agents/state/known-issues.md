@@ -18,7 +18,7 @@ updated: 2026-12-25
 
 - **Where:** `common/.../embedding/OpenRouterEmbeddingClient.java` and the PostgreSQL `VECTOR(1536)` column
 - **Symptom:** a search finds only entries embedded with the current model, and PostgreSQL needs a 1536-dimension model.
-- **Workaround:** keep `agents.embeddings` on one model, or use `central`, which accepts vectors of any length.
+- **Workaround:** keep the `agents.embeddings` setting of MCLibs on one model, or use `central`, which accepts vectors of any length.
 - **Evidence:** [[log-stores]]
 
 ## Mode `filter` can miss chat ^filter-chat
