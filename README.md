@@ -18,7 +18,7 @@ log database with a vector embedding, and lets agents search that log semantical
 |---|---|---|
 | `api` | `io.github.mcvassago:mclog-api` | Pure Java contracts and models. |
 | `common` | `io.github.mcvassago:mclog-common` | Log stores, embeddings, formatting. |
-| `bukkit` | `io.github.mcvassago:mclog-bukkit` | The shared Bukkit plugin core. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
+| `bukkit` | `io.github.mcvassago:mclog-bukkit` | The shared Bukkit plugin core. Holds `plugin.yml` and `DefaultSettings`, and builds the server jar. |
 | `tools` | bundled | The MCAgents AI tools. |
 
 ## For plugin developers
