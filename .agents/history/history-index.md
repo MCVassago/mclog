@@ -10,6 +10,7 @@ updated: 2027-01-01
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-short-command|Short Command]]
 - 2027-01-01: [[2027-01-01-code-defaults|Code Defaults]]
 
 ## 2026

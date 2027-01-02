@@ -1,5 +1,7 @@
 # Commands
 
+`/log` is a short name of `/mclog`.
+
 `/mclog <help|status|search|recent|reload|ask|chat|version check>`. The nodes that show the log default to op: the log records
 what every player did, so nothing in it is for players by default.
 
