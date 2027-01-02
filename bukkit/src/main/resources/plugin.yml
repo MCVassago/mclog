@@ -19,6 +19,7 @@ softdepend: [MCMultiverse, MCRealm]
 commands:
   mclog:
     description: Search the activity log and see MCLog's state.
+    aliases: [log]
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /mclog help
     permission: mcvassago.mclog.use
